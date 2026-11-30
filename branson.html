@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branson Plant Audit Qualifier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --navy:#0A1F33; --navy2:#0F2A44; --ink:#0C1B2A; --muted:#51606E; --line:#D5DEE5; --bg:#F4F7F9; --white:#FFFFFF;
+  --teal:#19B5C8; --tealdark:#0A7280;
+  --accent:#19B5C8; --accent-dark:#0A7280;
+  --hot:#B42318; --hot-bg:#FEF3F2; --warm:#B54708; --warm-bg:#FFFAEB; --cool:#175CD3; --cool-bg:#EFF8FF;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--ink);padding:10px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+.demo-bar{background:#061625;color:#A9BCCB;font:500 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:8px 16px}
+.top{background:var(--white);border-bottom:1px solid var(--line)}
+.top-in{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;flex-direction:column;line-height:1}
+.b1{font:700 26px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif;letter-spacing:.04em;color:var(--navy)}
+.b2{font:400 10px 'IBM Plex Mono',monospace;letter-spacing:.34em;color:var(--tealdark);margin-top:4px}
+.top-links{display:flex;gap:20px;font-size:14px;font-weight:500}
+.top-links a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top-links a:hover{text-decoration:underline}
+main{padding:32px 0 120px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:32px}
+@media (max-width:560px){.card{padding:22px 18px}}
+.eyebrow{font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-dark)}
+h1,h2{font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:10px 0 0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(28px,4.4vw,38px)}
+.lead{font-size:18px;color:var(--muted);margin:16px 0 0;max-width:60ch}
+.ticks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+.ticks li{display:flex;gap:12px;align-items:flex-start}
+.ticks svg{flex:none;margin-top:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:10px;border:1px solid transparent;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--teal);color:var(--navy)}
+.btn-primary:hover{background:#2cc4d6}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--accent-dark)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mt{margin-top:28px}
+.progress{margin:0 0 24px}
+.progress-top{display:flex;justify-content:space-between;gap:12px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.hint{color:var(--muted);margin:10px 0 0}
+.opts{display:grid;gap:12px;margin-top:24px}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:60px;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--accent-dark);background:#FAFCFD}
+.key{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font:500 13px 'IBM Plex Mono',monospace;color:var(--accent-dark)}
+.opt:hover .key{border-color:var(--accent-dark)}
+.opt-text{display:flex;flex-direction:column;gap:2px}
+.opt-t{font-weight:600}
+.opt-s{font-size:14px;color:var(--muted)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--muted);cursor:pointer;text-decoration:underline;font-size:15px}
+.link:hover{color:var(--ink)}
+form{margin-top:24px;display:grid;gap:18px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.opt-label{font-weight:400;color:var(--muted)}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #9FB2C1;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.err{color:var(--hot);font-size:14px;margin:6px 0 0}
+.bad{border-color:var(--hot)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#E6ECF0;margin-bottom:20px;flex-wrap:wrap}
+.tab{border:0;background:transparent;min-height:44px;padding:0 18px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--white);color:var(--ink);box-shadow:0 1px 2px rgba(10,31,51,.12)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.pill.hot{background:var(--hot-bg);color:var(--hot)}
+.pill.warm{background:var(--warm-bg);color:var(--warm)}
+.pill.cool{background:var(--cool-bg);color:var(--cool)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{border:1px solid var(--line);background:#F8FAFB;border-radius:99px;padding:6px 12px;font-size:14px}
+.steps{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
+.steps li{display:flex;gap:14px;align-items:flex-start;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:500 13px 'IBM Plex Mono',monospace}
+.note{margin-top:20px;padding:14px 16px;border-radius:12px;background:#ECF8FA;border:1px solid #BFE6EC;font-size:15px}
+.team{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.team-h{background:var(--navy);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.team-h .t{font:600 20px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+.team-h .s{font:400 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9FD9E2;text-transform:uppercase}
+.team-b{padding:20px;display:grid;gap:22px}
+.sec-t{font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--tealdark);margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:6px 16px}
+dt{color:var(--muted);font-size:14px}
+dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.sig{margin:0;padding-left:20px;display:grid;gap:6px}
+.next{padding:14px 16px;border-radius:12px;font-weight:600}
+.next.hot{background:var(--hot-bg);color:var(--hot)}
+.next.warm{background:var(--warm-bg);color:var(--warm)}
+.next.cool{background:var(--cool-bg);color:var(--cool)}
+.fine{font-size:13px;color:var(--muted);margin:0}
+footer{padding:0 0 40px;font-size:13px;color:var(--muted)}
+.fab{position:fixed;right:20px;bottom:20px;z-index:50;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border-radius:99px;border:0;background:var(--navy);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(10,31,51,.3)}
+.fab:hover{background:var(--navy2)}
+.chat{position:fixed;right:20px;bottom:84px;z-index:60;width:360px;max-width:calc(100vw - 24px);height:min(560px,calc(100vh - 110px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(10,31,51,.25);display:flex;flex-direction:column;overflow:hidden}
+.chat[hidden]{display:none}
+.chat-h{background:var(--navy);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chat-h b{font:600 18px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+.chat-h small{display:block;color:#9FD9E2;font-size:12px}
+.x{background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#F8FAFB}
+.m{max-width:86%;padding:10px 14px;border-radius:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.bot{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.m.me{align-self:flex-end;background:var(--navy);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 0;background:#fff}
+.q{border:1px solid var(--accent-dark);color:var(--tealdark);background:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer}
+.q:hover{background:#ECF8FA}
+.chat-f{display:flex;gap:8px;padding:12px;background:#fff}
+.chat-f input{min-height:44px}
+.chat-f button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--teal);color:var(--navy);font-weight:600;cursor:pointer}
+.chat-note{font-size:12px;color:var(--muted);padding:0 14px 10px;background:#fff}
+@media (max-width:520px){.chat{right:12px;left:12px;width:auto;max-width:none;bottom:80px}.fab{right:12px;bottom:12px}}
+@media (prefers-reduced-motion:reduce){.bar>span{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo-bar">Demo mode · nothing is sent or stored · prototype by DL Consultants</div>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="b1">BRANSON</span><span class="b2">CHEMICALS</span></div>
+    <div class="top-links"><a href="tel:0117080209">011 708 0209</a><a href="https://wa.me/27786412478">WhatsApp</a></div>
+  </div>
+</header>
+<main id="main" class="wrap"><div id="app"></div></main>
+<footer class="wrap"><p class="fine">Questions, scoring rules and routing are configured with Branson. The assistant in this demo answers from facts on the Branson website.</p></footer>
+
+<button class="fab" id="fab" type="button" aria-expanded="false" aria-controls="chat">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+  Ask Branson
+</button>
+<section class="chat" id="chat" hidden aria-label="Branson assistant">
+  <div class="chat-h"><div><b>Branson assistant</b><small>Demo: scripted answers from the Branson website</small></div><button class="x" id="chatClose" type="button" aria-label="Close chat">&times;</button></div>
+  <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+  <div class="quick" id="quick"></div>
+  <form class="chat-f" id="chatForm" autocomplete="off">
+    <label for="chatInput" style="position:absolute;left:-999px">Your question</label>
+    <input id="chatInput" type="text" placeholder="Ask about audits, certification, delivery">
+    <button type="submit">Send</button>
+  </form>
+  <div class="chat-note">For anything else, call 011 708 0209.</div>
+</section>
+
+<noscript><p class="wrap">This prototype needs JavaScript.</p></noscript>
+<script>
+(function(){
+'use strict';
+
+/* ---------- CONFIG: questions, points and routing. Edit here. ---------- */
+var SEGMENT = {
+  key:'Segment',
+  q:'What best describes you?',
+  hint:'This routes you to the right Branson specialist.',
+  opts:[
+    {v:'processor', t:'Food, dairy or beverage processing plant', s:'Cleaning in place, open plant, bottling, brewing'},
+    {v:'farm', t:'Dairy or poultry farm', s:'Milking, udder health, growing houses, hatcheries'},
+    {v:'hospitality', t:'Kitchen, hotel, hospital or laundry', s:'Warewashing, housekeeping, wards, instruments'},
+    {v:'general', t:'General or industrial cleaning', s:'Degreasing, vehicle care, floors, hand care'}
+  ]
+};
+
+var TRACKS = {
+  processor:{
+    name:'Food, dairy and beverage processing', team:'Food, dairy and beverage service team', color:'#19B5C8', dark:'#0A7280',
+    qs:[
+      {key:'Sector', q:'Which sector are you in?', hint:'', opts:[
+        {t:'Dairy', p:1},{t:'Meat and poultry', p:1},{t:'Food manufacturing', p:1},{t:'Beverage and brewing', p:1},{t:'Something else', p:0}]},
+      {key:'Focus', q:'What do you need help with most?', hint:'', opts:[
+        {t:'Cleaning in place', s:'Tanks, pipelines, pasteurisers', p:2},
+        {t:'Open plant and foam cleaning', p:2},
+        {t:'Conveyors, fillers and bottle or case washing', p:2},
+        {t:'Laundry and personal hygiene', p:1},
+        {t:'The whole site', p:3, sig:'Whole-site programme: larger opportunity'},
+        {t:'Not sure yet', p:0}]},
+      {key:'Driver', q:'What is driving this now?', hint:'', opts:[
+        {t:'An audit or certification is coming up', p:3, sig:'Time-sensitive: audit or certification coming up'},
+        {t:'An audit finding or a failed clean', p:3, sig:'Time-sensitive: audit finding or failed clean'},
+        {t:'Chemical, water or energy cost', p:2, sig:'Cost pressure: chemical, water or energy'},
+        {t:'Changing supplier', p:2, sig:'Competitive: currently buying elsewhere'},
+        {t:'A new plant or production line', p:3, sig:'New build: specify the programme early'},
+        {t:'Just researching', p:0}]},
+      {key:'Records', q:'How is cleaning managed and recorded today?', hint:'', opts:[
+        {t:'Manually, with few records', p:2, sig:'Likely fit for dosing and monitoring (proof of clean)'},
+        {t:'Dosing equipment, limited records', p:2, sig:'Has equipment: opportunity to add monitoring and records'},
+        {t:'Automated CIP with data logging', p:2, sig:'Mature site: lead with chemistry and optimisation'},
+        {t:'Not sure', p:0}]},
+      {key:'Site size', q:'How big is the site?', hint:'', opts:[
+        {t:'Under 50 staff', p:1},{t:'50 to 250 staff', p:2},
+        {t:'Over 250 staff', p:3, sig:'Large site: assign a senior service manager'}]}
+    ]
+  },
+  farm:{
+    name:'Dairy and poultry farms', team:'Farm hygiene service team', color:'#3E9B45', dark:'#2B6F31',
+    qs:[
+      {key:'Farm type', q:'What kind of farm is it?', hint:'', opts:[
+        {t:'Dairy farm', p:1},{t:'Poultry farm', p:1},{t:'Both', p:2}]},
+      {key:'Focus', q:'What do you need help with most?', hint:'', opts:[
+        {t:'Milking machine cleaning and sanitising', p:2},
+        {t:'Teat dips and udder health', p:2},
+        {t:'Growing houses and hatcheries', p:2},
+        {t:'Biosecurity and water treatment', p:2},
+        {t:'Not sure yet', p:0}]},
+      {key:'Driver', q:'What is driving this now?', hint:'', opts:[
+        {t:'Milk quality or somatic cell count', p:3, sig:'Milk quality pressure: somatic cell count'},
+        {t:'A disease or biosecurity incident', p:3, sig:'Urgent: biosecurity incident'},
+        {t:'Cost of cleaning and hygiene', p:2, sig:'Cost pressure'},
+        {t:'Changing supplier', p:2, sig:'Competitive: currently buying elsewhere'},
+        {t:'Just researching', p:0}]},
+      {key:'Operation size', q:'How big is the operation?', hint:'', opts:[
+        {t:'Small operation', p:1},{t:'Mid-size', p:2},
+        {t:'Large commercial', p:3, sig:'Large operation: assign a senior service manager'}]}
+    ]
+  },
+  hospitality:{
+    name:'Hospitality, healthcare and laundry', team:'Hospitality and healthcare team', color:'#D9890B', dark:'#8A5300',
+    qs:[
+      {key:'Venue', q:'What kind of venue is it?', hint:'', opts:[
+        {t:'Hotel, lodge or resort', p:2},{t:'Restaurant or caterer', p:1},
+        {t:'Hospital, clinic or retirement home', p:2},{t:'School or other institution', p:1}]},
+      {key:'Focus', q:'What do you need help with most?', hint:'', opts:[
+        {t:'Dish machine and warewashing', p:2},
+        {t:'Kitchen hygiene', p:2},
+        {t:'Laundry', p:1},
+        {t:'Wards, washrooms and housekeeping', p:1},
+        {t:'Instrument washing and disinfecting', p:2},
+        {t:'Not sure yet', p:0}]},
+      {key:'Dish machine', q:'Do you have a dish machine?', hint:'', opts:[
+        {t:'Yes, we own one', p:1},
+        {t:'No, we would like one on rental', p:3, sig:'Rental programme opportunity: machine, capsules, dosing, service and training on one monthly arrangement'},
+        {t:'Not applicable', p:0}]},
+      {key:'Driver', q:'What is driving this now?', hint:'', opts:[
+        {t:'Cost per wash', p:2, sig:'Cost pressure: cost per wash'},
+        {t:'Poor cleaning results', p:2, sig:'Results problem with current programme'},
+        {t:'Changing supplier', p:2, sig:'Competitive: currently buying elsewhere'},
+        {t:'A new site or kitchen', p:3, sig:'New site: specify the programme early'},
+        {t:'Just researching', p:0}]}
+    ]
+  },
+  general:{
+    name:'General and industrial', team:'General and industrial sales team', color:'#4B6B88', dark:'#324C63',
+    qs:[
+      {key:'Need', q:'What do you need?', hint:'', opts:[
+        {t:'Degreasing mining or engineering equipment', p:2},
+        {t:'Vehicle care', p:1},{t:'Floor cleaning', p:1},{t:'Hand cleaning products', p:1},
+        {t:'Water and energy saving systems', p:2},{t:'Something else', p:0}]},
+      {key:'Supply', q:'How will you buy?', hint:'', opts:[
+        {t:'A one-off or trial order', p:1},{t:'Regular monthly supply', p:2},
+        {t:'Bulk or contract supply', p:3, sig:'Contract supply: quote on volume'}]},
+      {key:'Driver', q:'What is driving this now?', hint:'', opts:[
+        {t:'Cost', p:2, sig:'Cost pressure'},{t:'Better results', p:2},
+        {t:'Changing supplier', p:2, sig:'Competitive: currently buying elsewhere'},
+        {t:'Just researching', p:0}]}
+    ]
+  }
+};
+
+var ROLES = [
+  {v:'Owner or director', p:2},
+  {v:'Procurement', p:2},
+  {v:'Plant or engineering manager', p:1},
+  {v:'Quality or food safety', p:1},
+  {v:'Other', p:0}
+];
+
+/* Priority rules: share of the maximum score, with an urgency override. */
+var HOT_RATIO = 0.75, HOT_URGENT_RATIO = 0.55, WARM_RATIO = 0.40;
+
+var LEVELS = {
+  hot:{label:'Hot',
+    head:"You're a strong fit. We recommend a site audit.",
+    visitor:"Your answers point to a specific, time-sensitive need. A Branson service manager will review them and call you to arrange a site audit.",
+    visitorStep:"A service manager calls you to arrange a site audit.",
+    team:"Visit recommended. Call to book a site audit and assign a service manager before the call."},
+  warm:{label:'Warm',
+    head:"Let's confirm a few details first.",
+    visitor:"A Branson specialist will review your answers and call you to confirm the scope, so that any visit is worth your time.",
+    visitorStep:"A specialist calls to confirm the scope before anyone travels.",
+    team:"Qualify by phone first. A short call to confirm scope before anyone travels."},
+  cool:{label:'Cool',
+    head:"We'll send you the right information first.",
+    visitor:"Based on your answers, the quickest next step is information: datasheets and the product range for your area. You can book an audit whenever you are ready.",
+    visitorStep:"We send the datasheets and product range for your area.",
+    team:"No visit yet. Send datasheets and the product range, then follow up."}
+};
+
+/* ---------- Assistant knowledge: facts from the Branson website ---------- */
+var KB = [
+  {k:['qualif','start','begin','quiz','questionnaire'], a:'__START__'},
+  {k:['audit trail','proof','record','dosing','dosage','monitor','genus','logging'],
+   a:"Branson's monitoring systems track chemical dosage, time, temperature, water usage, cleaning frequency and energy usage. They keep an audit trail and flag areas for corrective action. GENUS software plans and manages hygiene across the whole site."},
+  {k:['audit','site visit','visit','assessment','survey'],
+   a:"A Branson service manager audits your cleaning operation, recommends products and equipment matched to your plant, and follows up with a written service report. The qualifier makes sure the right person comes."},
+  {k:['sabs','iso','certif','accredit','sans','standard'],
+   a:"The factory is SABS ISO 9001 certified, and many products, including the disinfectants, carry the SABS mark under SANS 1828 and SANS 1853. Every batch is quality-controlled, and a sample is retained for up to two years."},
+  {k:['datasheet','data sheet','sds','safety data','catalogue','catalog','spec'],
+   a:"Datasheets and the full catalogue are available from the Branson team. Start the qualifier and the right person will send the right ones for your area."},
+  {k:['deliver','lead time','on time','stock','order'],
+   a:"Branson guarantees on-time, in-full delivery. A customer care team links orders directly to production, warehousing and transport, and urgent orders get priority."},
+  {k:['rental','rent','dish','warewash','capsule','portion'],
+   a:"Dish machine rental covers the machine, Solid Capsule warewashing products, dosing equipment, service visits and staff training on one monthly arrangement, with no capital outlay."},
+  {k:['milk','teat','udder','poultry','hatch','somatic','mastitis','farm'],
+   a:"On farms, Branson covers milking machine cleaning, teat dips and udder health, and growing house and hatchery sanitation. A national team of hygiene specialists provides on-farm service."},
+  {k:['train','course','workshop'],
+   a:"On-site health and safety training workshops last about an hour, can be tailored to your site, and every participant receives a certificate and reference material."},
+  {k:['industr','sector','who do you serve','brew','beverage','hospital','hotel','dairy','food'],
+   a:"Branson serves farms (dairy and poultry), food, dairy, beverage and brewing, hospitality, healthcare, and general and industrial customers."},
+  {k:['price','cost','quote','how much','pricing'],
+   a:"Pricing depends on your plant and programme. The qualifier gets you to the right person, so the quote matches your site."},
+  {k:['phone','call','whatsapp','contact','email','address','where'],
+   a:"Call 011 708 0209, WhatsApp 078 641 2478, or email info@bransonchemicals.co.za. The factory is at 75 Roma Street, Cosmo Business Park, Kya Sands."}
+];
+var FALLBACK = "I'm a demo assistant and answer from the Branson website. For anything else, call 011 708 0209, or start the qualifier so the right specialist can pick it up.";
+
+/* ---------- State ---------- */
+var app = document.getElementById('app');
+var state;
+function fresh(){
+  state = {step:'landing', track:null, segmentLabel:'', idx:0, answers:[], contact:{name:'',company:'',role:'',phone:'',email:'',notes:''}, errors:{}, view:'visitor', audit:false};
+}
+fresh();
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+/* ---------- Scoring ---------- */
+function compute(){
+  var t = TRACKS[state.track], total = 0, max = 0, urgent = false;
+  state.answers.forEach(function(a){
+    total += a.p;
+    if(a.key === 'Driver' && a.p >= 3){ urgent = true; }
+  });
+  t.qs.forEach(function(q){
+    max += Math.max.apply(null, q.opts.map(function(o){ return o.p; }));
+  });
+  max += 2;
+  var role = ROLES.filter(function(r){ return r.v === state.contact.role; })[0];
+  total += role ? role.p : 0;
+  var ratio = max ? total / max : 0, level = 'cool';
+  if(ratio >= HOT_RATIO || (urgent && ratio >= HOT_URGENT_RATIO)){ level = 'hot'; }
+  else if(ratio >= WARM_RATIO){ level = 'warm'; }
+  return {total:total, max:max, level:level};
+}
+
+/* ---------- Views ---------- */
+function tick(){
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A7280" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+}
+
+function landing(){
+  return '<div class="card">'
+    + '<div class="eyebrow">Plant audit qualifier</div>'
+    + '<h1 tabindex="-1" data-focus>Find the right Branson hygiene programme for your site.</h1>'
+    + '<p class="lead">Answer a few questions. We match you with the right Branson specialist, who reads your answers before the first call.</p>'
+    + '<ul class="ticks">'
+    + '<li>' + tick() + '<span>Matched to the right team: farm, food, dairy, beverage, hospitality, healthcare or industrial.</span></li>'
+    + '<li>' + tick() + '<span>Takes about two minutes.</span></li>'
+    + '<li>' + tick() + '<span>No obligation. Call 011 708 0209 at any time.</span></li>'
+    + '</ul>'
+    + '<div class="row mt"><button class="btn btn-primary" type="button" data-action="start">Start the qualifier</button>'
+    + '<a class="btn btn-ghost" href="https://wa.me/27786412478">Prefer WhatsApp</a></div>'
+    + '</div>';
+}
+
+function totalSteps(){ return state.track ? TRACKS[state.track].qs.length + 2 : 6; }
+function stepNumber(){
+  if(state.step === 'contact'){ return totalSteps(); }
+  return state.track === null ? 1 : 2 + state.idx;
+}
+function progress(){
+  var n = stepNumber(), tot = totalSteps();
+  return '<div class="progress"><div class="progress-top"><span>Step ' + n + (state.track ? ' of ' + tot : '') + '</span>'
+    + '<span>' + esc(state.track ? TRACKS[state.track].name : 'Getting started') + '</span></div>'
+    + '<div class="bar" role="presentation"><span style="width:' + Math.round(n / tot * 100) + '%"></span></div></div>';
+}
+
+function question(){
+  var q = state.track === null ? SEGMENT : TRACKS[state.track].qs[state.idx];
+  var opts = q.opts.map(function(o, i){
+    return '<button type="button" class="opt" data-action="pick" data-i="' + i + '">'
+      + '<span class="key">' + (i + 1) + '</span>'
+      + '<span class="opt-text"><span class="opt-t">' + esc(o.t) + '</span>' + (o.s ? '<span class="opt-s">' + esc(o.s) + '</span>' : '') + '</span></button>';
+  }).join('');
+  return '<div class="card">' + progress()
+    + '<h2 tabindex="-1" data-focus>' + esc(q.q) + '</h2>'
+    + (q.hint ? '<p class="hint">' + esc(q.hint) + '</p>' : '')
+    + '<div class="opts">' + opts + '</div>'
+    + '<div class="nav"><button type="button" class="link" data-action="back">Back</button><span class="fine" style="align-self:center">Tip: press a number key</span></div>'
+    + '</div>';
+}
+
+function field(id, label, input, optional){
+  return '<div><label for="' + id + '">' + label + (optional ? ' <span class="opt-label">(optional)</span>' : '') + '</label>'
+    + input + (state.errors[id] ? '<p class="err" id="' + id + '-err">' + esc(state.errors[id]) + '</p>' : '') + '</div>';
+}
+function inp(id, type, val, ph, autocomplete){
+  return '<input id="' + id + '" name="' + id + '" type="' + type + '" value="' + esc(val) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '')
+    + (autocomplete ? ' autocomplete="' + autocomplete + '"' : '')
+    + (state.errors[id] ? ' class="bad" aria-invalid="true" aria-describedby="' + id + '-err"' : '') + '>';
+}
+function contactForm(){
+  var c = state.contact;
+  var roleOpts = '<option value="">Select your role</option>' + ROLES.map(function(r){
+    return '<option' + (c.role === r.v ? ' selected' : '') + '>' + esc(r.v) + '</option>';
+  }).join('');
+  return '<div class="card">' + progress()
+    + '<h2 tabindex="-1" data-focus>Who should the specialist call?</h2>'
+    + '<p class="hint">Last step. Your answers go with this, so you do not repeat yourself.</p>'
+    + '<form id="contactForm" novalidate>'
+    + '<div class="f2">'
+    + field('name', 'Your name', inp('name', 'text', c.name, '', 'name'))
+    + field('company', 'Company', inp('company', 'text', c.company, '', 'organization'))
+    + '</div>'
+    + field('role', 'Your role', '<select id="role" name="role"' + (state.errors.role ? ' class="bad" aria-invalid="true"' : '') + '>' + roleOpts + '</select>')
+    + '<div class="f2">'
+    + field('phone', 'Phone or WhatsApp', inp('phone', 'tel', c.phone, '', 'tel'))
+    + field('email', 'Email', inp('email', 'email', c.email, '', 'email'))
+    + '</div>'
+    + field('notes', 'Anything else we should know?', '<textarea id="notes" name="notes">' + esc(c.notes) + '</textarea>', true)
+    + (state.errors.contact ? '<p class="err">' + esc(state.errors.contact) + '</p>' : '')
+    + '<div class="row"><button class="btn btn-primary" type="submit">See my result</button>'
+    + '<button class="btn btn-ghost" type="button" data-action="sample">Use sample details</button></div>'
+    + '</form>'
+    + '<div class="nav"><button type="button" class="link" data-action="back">Back</button></div>'
+    + '</div>';
+}
+
+function chips(){
+  var all = [{key:'Segment', label:state.segmentLabel}].concat(state.answers);
+  return '<div class="chips">' + all.map(function(a){ return '<span class="chip">' + esc(a.label) + '</span>'; }).join('') + '</div>';
+}
+
+function visitorView(r){
+  var L = LEVELS[r.level], t = TRACKS[state.track], c = state.contact;
+  return '<div class="card">'
+    + '<span class="pill ' + r.level + '">' + L.label + ' fit</span>'
+    + '<h2 tabindex="-1" data-focus>' + esc(c.name.split(' ')[0]) + ', ' + esc(L.head.charAt(0).toLowerCase() + L.head.slice(1)) + '</h2>'
+    + '<p class="lead">' + esc(L.visitor) + '</p>'
+    + chips()
+    + '<ol class="steps">'
+    + '<li><span>The ' + esc(t.team.toLowerCase()) + ' reads your answers.</span></li>'
+    + '<li><span>' + esc(L.visitorStep) + '</span></li>'
+    + '<li><span>You can call 011 708 0209 or WhatsApp 078 641 2478 at any time.</span></li>'
+    + '</ol>'
+    + '<div class="row mt">'
+    + (r.level === 'cool'
+        ? '<a class="btn btn-primary" href="tel:0117080209">Call Branson</a>'
+        : '<button class="btn btn-primary" type="button" data-action="audit">Request a site audit</button>')
+    + '<a class="btn btn-ghost" href="https://wa.me/27786412478">WhatsApp</a>'
+    + '<button class="btn btn-ghost" type="button" data-action="restart">Start again</button></div>'
+    + (state.audit ? '<div class="note" role="status">Demo: in the live version this books a time with the service team and sends the lead to Branson.</div>' : '')
+    + '</div>';
+}
+
+function teamView(r){
+  var L = LEVELS[r.level], t = TRACKS[state.track], c = state.contact;
+  var sigs = state.answers.filter(function(a){ return a.sig; }).map(function(a){ return a.sig; });
+  var role = ROLES.filter(function(x){ return x.v === c.role; })[0];
+  if(role && role.p >= 2){ sigs.push('Decision maker: ' + c.role.toLowerCase()); }
+  var rows = [['Segment', state.segmentLabel]].concat(state.answers.map(function(a){ return [a.key, a.label]; }));
+  return '<div class="card" style="padding:20px">'
+    + '<div class="team"><div class="team-h"><div><div class="s">New qualified enquiry</div><div class="t">' + esc(c.company) + '</div></div>'
+    + '<span class="pill ' + r.level + '">' + L.label + '</span></div>'
+    + '<div class="team-b">'
+    + '<div><p class="sec-t">Route to</p><div style="font-weight:600">' + esc(t.team) + '</div></div>'
+    + '<div><p class="sec-t">Recommended next step</p><div class="next ' + r.level + '">' + esc(L.team) + '</div></div>'
+    + '<div><p class="sec-t">Contact</p><dl>'
+    + '<dt>Name</dt><dd>' + esc(c.name) + '</dd><dt>Role</dt><dd>' + esc(c.role) + '</dd>'
+    + '<dt>Phone</dt><dd>' + esc(c.phone || 'Not given') + '</dd><dt>Email</dt><dd>' + esc(c.email || 'Not given') + '</dd></dl></div>'
+    + '<div><p class="sec-t">Their answers</p><dl>' + rows.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></div>'
+    + '<div><p class="sec-t">Signals for the call</p>'
+    + (sigs.length ? '<ul class="sig">' + sigs.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '<p class="fine">No special signals.</p>') + '</div>'
+    + (c.notes ? '<div><p class="sec-t">Their notes</p><div>' + esc(c.notes) + '</div></div>' : '')
+    + '<p class="fine">Fit score ' + r.total + ' of ' + r.max + '. Thresholds and questions are set with Branson.</p>'
+    + '</div></div></div>';
+}
+
+function result(){
+  var r = compute();
+  return '<div role="tablist" aria-label="Result views" class="tabs">'
+    + '<button type="button" class="tab" role="tab" data-action="view" data-v="visitor" aria-selected="' + (state.view === 'visitor') + '">What the visitor sees</button>'
+    + '<button type="button" class="tab" role="tab" data-action="view" data-v="team" aria-selected="' + (state.view === 'team') + '">What Branson receives</button></div>'
+    + (state.view === 'visitor' ? visitorView(r) : teamView(r));
+}
+
+function render(){
+  var t = state.track ? TRACKS[state.track] : null;
+  app.style.setProperty('--accent', t ? t.color : '#19B5C8');
+  app.style.setProperty('--accent-dark', t ? t.dark : '#0A7280');
+  var html = state.step === 'landing' ? landing()
+    : state.step === 'q' ? question()
+    : state.step === 'contact' ? contactForm()
+    : result();
+  app.innerHTML = html;
+  var h = app.querySelector('[data-focus]');
+  if(h){ h.focus(); }
+}
+
+/* ---------- Actions ---------- */
+function pick(i){
+  var o;
+  if(state.track === null){
+    o = SEGMENT.opts[i];
+    if(!o){ return; }
+    state.track = o.v; state.segmentLabel = o.t; state.idx = 0; state.answers = [];
+    render(); return;
+  }
+  var t = TRACKS[state.track], q = t.qs[state.idx];
+  o = q.opts[i];
+  if(!o){ return; }
+  state.answers[state.idx] = {key:q.key, label:o.t, p:o.p, sig:o.sig || ''};
+  if(state.idx < t.qs.length - 1){ state.idx++; } else { state.step = 'contact'; }
+  render();
+}
+function back(){
+  if(state.step === 'contact'){ state.step = 'q'; state.idx = TRACKS[state.track].qs.length - 1; render(); return; }
+  if(state.step === 'q'){
+    if(state.track !== null && state.idx > 0){ state.idx--; }
+    else if(state.track !== null){ state.track = null; state.answers = []; state.idx = 0; }
+    else { state.step = 'landing'; }
+    render();
+  }
+}
+function readForm(){
+  var f = document.getElementById('contactForm');
+  if(!f){ return; }
+  ['name','company','role','phone','email','notes'].forEach(function(k){ state.contact[k] = (f.elements[k].value || '').trim(); });
+}
+function submitContact(){
+  readForm();
+  var c = state.contact, e = {};
+  if(!c.name){ e.name = 'Enter your name.'; }
+  if(!c.company){ e.company = 'Enter your company.'; }
+  if(!c.role){ e.role = 'Select your role.'; }
+  if(!c.phone && !c.email){ e.contact = 'Give a phone number or an email so the specialist can reach you.'; }
+  if(c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)){ e.email = 'Check the email address.'; }
+  state.errors = e;
+  if(Object.keys(e).length){ render(); var bad = app.querySelector('.bad'); if(bad){ bad.focus(); } return; }
+  state.step = 'result'; state.view = 'visitor'; state.audit = false;
+  render();
+}
+
+document.addEventListener('click', function(ev){
+  var el = ev.target.closest('[data-action]');
+  if(!el){ return; }
+  var a = el.getAttribute('data-action');
+  if(a === 'start'){ state.step = 'q'; state.track = null; state.idx = 0; state.answers = []; render(); }
+  else if(a === 'pick'){ pick(parseInt(el.getAttribute('data-i'), 10)); }
+  else if(a === 'back'){ back(); }
+  else if(a === 'sample'){ state.contact = {name:'Sample Buyer', company:'Sample Dairy (Pty) Ltd', role:'Plant or engineering manager', phone:'082 000 0000', email:'buyer@example.com', notes:''}; state.errors = {}; render(); }
+  else if(a === 'view'){ state.view = el.getAttribute('data-v'); render(); }
+  else if(a === 'audit'){ state.audit = true; render(); }
+  else if(a === 'restart'){ fresh(); render(); }
+});
+document.addEventListener('submit', function(ev){
+  if(ev.target && ev.target.id === 'contactForm'){ ev.preventDefault(); submitContact(); }
+});
+document.addEventListener('keydown', function(ev){
+  if(state.step !== 'q' || ev.ctrlKey || ev.metaKey || ev.altKey){ return; }
+  var tag = (document.activeElement && document.activeElement.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'){ return; }
+  var n = parseInt(ev.key, 10);
+  if(n >= 1 && n <= 9){ pick(n - 1); }
+});
+
+/* ---------- Chat assistant ---------- */
+var chat = document.getElementById('chat'), fab = document.getElementById('fab');
+var msgs = document.getElementById('msgs'), quick = document.getElementById('quick');
+var chatInput = document.getElementById('chatInput'), greeted = false;
+var QUICK = [
+  {t:'What does a site audit involve?', q:'site audit'},
+  {t:'Are you certified?', q:'certified'},
+  {t:'Can I get datasheets?', q:'datasheets'},
+  {t:'Start the qualifier', q:'start'}
+];
+function addMsg(text, who){
+  var d = document.createElement('div');
+  d.className = 'm ' + who;
+  d.textContent = text;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function answer(text){
+  var s = text.toLowerCase(), i, j;
+  for(i = 0; i < KB.length; i++){
+    for(j = 0; j < KB[i].k.length; j++){
+      if(s.indexOf(KB[i].k[j]) !== -1){ return KB[i].a; }
+    }
+  }
+  return FALLBACK;
+}
+function ask(text){
+  if(!text){ return; }
+  addMsg(text, 'me');
+  var a = answer(text);
+  setTimeout(function(){
+    if(a === '__START__'){
+      addMsg("Good idea. I've started the qualifier for you.", 'bot');
+      closeChat();
+      state.step = 'q'; state.track = null; state.idx = 0; state.answers = [];
+      render();
+      window.scrollTo(0, 0);
+    } else { addMsg(a, 'bot'); }
+  }, 350);
+}
+function renderQuick(){
+  quick.innerHTML = '';
+  QUICK.forEach(function(x){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'q'; b.textContent = x.t;
+    b.addEventListener('click', function(){ ask(x.q); });
+    quick.appendChild(b);
+  });
+}
+function openChat(){
+  chat.hidden = false; fab.setAttribute('aria-expanded', 'true');
+  if(!greeted){
+    greeted = true;
+    addMsg("Hi, I'm the Branson assistant. Ask me about audits, certification, datasheets or delivery, or start the qualifier.", 'bot');
+    renderQuick();
+  }
+  chatInput.focus();
+}
+function closeChat(){ chat.hidden = true; fab.setAttribute('aria-expanded', 'false'); }
+fab.addEventListener('click', function(){ if(chat.hidden){ openChat(); } else { closeChat(); } });
+document.getElementById('chatClose').addEventListener('click', function(){ closeChat(); fab.focus(); });
+document.getElementById('chatForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var v = chatInput.value.trim();
+  chatInput.value = '';
+  ask(v);
+});
+chat.addEventListener('keydown', function(ev){ if(ev.key === 'Escape'){ closeChat(); fab.focus(); } });
+
+render();
+if(app.querySelector('[data-focus]')){ document.activeElement && document.activeElement.blur && document.activeElement.blur(); }
+})();
+</script>
+</body>
+</html>
