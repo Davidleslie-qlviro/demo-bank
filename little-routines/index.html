@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Little Routines">
+<title>Little Routines: Bedtime + Mealtime Planner</title>
+<style>
+:root{--bg:#0f1530;--card:#1a2247;--card2:#232d5c;--text:#eef1ff;--muted:#a9b2d9;--moon:#ffd57a;--ok:#7be0b0;--warn:#ffb86b;--bad:#ff9a9a;--line:#33407a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:max(10px,env(safe-area-inset-top)) 16px 0}
+.wrap{max-width:540px;margin:0 auto;padding-bottom:110px}
+header{margin:16px 0 12px}
+h1{font-size:22px;margin:0}
+h1 span{color:var(--moon)}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 12px;font-weight:600}
+.card h3{font-size:17px;margin:0 0 6px}
+.k{display:block;color:var(--muted);font-size:13.5px;margin:0 0 6px}
+input[type=time],input[type=text],textarea{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;font-family:inherit;width:100%}
+input[type=time]{width:auto;font-size:17px}
+textarea{min-height:120px;margin:8px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.split{display:flex;gap:12px}
+.split>div{flex:1}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--moon);color:#2a2100;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.stop{background:var(--bad);color:#3a0b0b}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600;font-size:15px;min-height:48px;margin-top:10px}
+.btn.sm{display:inline-block;width:auto;min-height:46px;padding:0 18px;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.seg button,.chip{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:10px 15px;font-size:15px;cursor:pointer;font-family:inherit;min-height:44px}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--moon);color:#2a2100;border-color:var(--moon);font-weight:700}
+.seg button.g[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#0b2a1c}
+.seg button.o[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#3a2200}
+.seg button.r[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#3a0b0b}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl li:last-child{border-bottom:0}
+.tm{flex:0 0 76px;color:var(--moon);font-weight:700;font-variant-numeric:tabular-nums;font-size:14.5px}
+.ev{flex:1}
+.badge{font-size:12.5px;border-radius:99px;padding:3px 10px;background:var(--card2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.badge.g{background:var(--ok);color:#0b2a1c;border-color:var(--ok)}
+.badge.o{background:var(--warn);color:#3a2200;border-color:var(--warn)}
+.badge.r{background:var(--bad);color:#3a0b0b;border-color:var(--bad)}
+.step{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--text);font-size:17px;text-align:left;cursor:pointer;font-family:inherit;margin:0 0 8px}
+.step .box{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:16px;color:transparent}
+.step.done{border-color:var(--ok)}
+.step.done .box{background:var(--ok);border-color:var(--ok);color:#0b2a1c}
+.step.done .label{text-decoration:line-through;color:var(--muted)}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.msg{margin:8px 0 0;color:var(--ok);font-weight:600;min-height:22px}
+.big{font-size:26px;font-weight:700;line-height:1.2}
+.note{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+.say{border-left:4px solid var(--moon);padding:6px 12px;margin:10px 0 0;background:var(--card2);border-radius:0 10px 10px 0;font-style:italic}
+.dots{display:flex;gap:5px;margin:10px 0 0}
+.dots i{flex:1;height:24px;border-radius:7px;background:var(--card2);border:1px solid var(--line)}
+.dots i.on{background:var(--ok);border-color:var(--ok)}
+.dots i.today{outline:2px solid var(--moon);outline-offset:1px}
+.days .seg{flex-wrap:nowrap;gap:5px}.days .seg button{flex:1;min-width:0;padding:10px 0;font-size:14px}
+.eat{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.eat b{display:block;font-weight:600;font-size:16px}.eat span{color:var(--muted);font-size:13.5px}.eat .x{background:var(--line);color:var(--text);border:0;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;flex:0 0 auto}
+.mp{padding:10px 0;border-bottom:1px solid var(--line)}.mp:last-of-type{border-bottom:0}
+.mph{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted)}.mph b{color:var(--moon);font-weight:600}
+.mpt{font-size:16px;margin:4px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 14px;font-size:15px}
+.tag button{background:var(--line);color:var(--text);border:0;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;line-height:1}
+.empty{color:var(--muted);font-size:14px;margin:0 0 10px}
+.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stat:last-child{border-bottom:0}
+.stat b{color:var(--moon)}
+.timer{font-variant-numeric:tabular-nums;color:var(--moon);font-weight:700;margin:10px 0 0;text-align:center;min-height:24px}
+input[type=range]{width:100%;accent-color:var(--moon)}
+.safe{border-color:#6b5a2a;background:#262243}
+.safe h2{color:var(--moon)}
+.safe ul,.help ul{margin:0;padding-left:20px;font-size:14.5px}
+.safe li,.help li{margin:0 0 6px}
+.help{border-color:#5a3a3a;background:#2a1f3a}
+.help h2{color:var(--bad)}
+details summary{cursor:pointer;color:var(--muted);font-size:14.5px;padding:8px 0}
+details p{margin:4px 0 10px;font-size:14.5px}
+.foot{color:var(--muted);font-size:12.5px;margin:6px 4px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b1028;border-top:1px solid var(--line);display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:13px;padding:6px 2px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+nav button .ic{font-size:21px;line-height:1}
+nav button[aria-current=true]{color:var(--moon);font-weight:700}
+.hero{border-color:var(--moon);background:linear-gradient(160deg,#2a3570,#1a2247)}
+.hero h2{color:var(--moon)}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:0;background:var(--moon);color:#2a2100;font-size:28px;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;z-index:30}
+.fab:active{transform:scale(.94)}
+.sheet{display:none;position:fixed;inset:0;background:rgba(5,8,24,.7);z-index:60;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet-card{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:540px}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:18px}
+.sheet-top button{background:var(--line);color:var(--text);border:0;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+.mic{display:block;width:100%;min-height:72px;border:0;border-radius:18px;background:var(--moon);color:#2a2100;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px}
+.mic.live{background:var(--bad);color:#3a0b0b;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,154,154,.25)}}
+.toast{display:none;position:fixed;left:16px;right:16px;bottom:calc(148px + env(safe-area-inset-bottom));max-width:508px;margin:0 auto;background:#0b1028;border:1px solid var(--ok);border-radius:14px;padding:12px 14px;z-index:40;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.toast.on{display:flex}
+.toast button{background:var(--ok);color:#0b2a1c;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:70}
+#fx i{position:absolute;top:-30px;font-style:normal;font-size:24px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){#fx{display:none}.mic.live{animation:none}}
+.eat.edit{flex-direction:column;align-items:stretch}
+.eatmain{background:none;border:0;color:inherit;text-align:left;flex:1;padding:0;font:inherit;cursor:pointer}
+.tip{border-color:#6b5a2a}
+.hist summary{color:var(--text)}
+.hist .eh{font-size:14.5px;margin:2px 0}
+#dim{display:none;position:fixed;inset:0;background:#000;z-index:50;align-items:center;justify-content:center;color:#2b3150;font-size:15px;text-align:center;padding:20px}
+#dim.on{display:flex}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span>&#127769;</span> Little Routines</h1>
+    <p class="sub">Bedtime and mealtime planner + diary for little ones</p>
+  </header>
+  <main id="view"></main>
+  <p class="foot">Routines and soothing sounds are habits, not medical treatment. This app does not diagnose or treat sleep or feeding problems. Your entries are saved only on this device. If you are worried about your child's sleep, eating or growth, speak to your paediatrician.</p>
+</div>
+
+<button type="button" class="fab" id="fab" data-q="open" aria-label="Quick log by voice or typing">&#127908;</button>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-undo" data-q="undo">Undo</button></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Quick log"><div class="sheet-card">
+  <div class="sheet-top"><b>Tell me what happened</b><button type="button" data-q="close" aria-label="Close">&times;</button></div>
+  <button type="button" class="mic" id="micBtn" data-q="mic">&#127908; Tap and talk</button>
+  <p class="note" id="q-status" role="status" style="margin:0 0 10px"></p>
+  <div class="split"><div><input type="text" id="q-text" placeholder="or type it here" maxlength="120" autocomplete="off" autocapitalize="sentences"></div>
+  <div style="flex:0 0 auto"><button type="button" class="btn sm" data-q="go">Log it</button></div></div>
+  <p class="note">Try: &ldquo;Ate pasta for dinner&rdquo; &middot; &ldquo;Refused broccoli&rdquo; &middot; &ldquo;Fell asleep in 10 minutes, woke twice&rdquo; &middot; &ldquo;Bedtime routine done&rdquo;</p>
+</div></div>
+<div id="fx" aria-hidden="true"></div>
+<nav id="nav" aria-label="Sections">
+  <button data-tab="today"><span class="ic">&#128197;</span>Today</button>
+  <button data-tab="meals"><span class="ic">&#127858;</span>Meals</button>
+  <button data-tab="sleep"><span class="ic">&#128564;</span>Sleep</button>
+  <button data-tab="learn"><span class="ic">&#127891;</span>Learn</button>
+  <button data-tab="plan"><span class="ic">&#128203;</span>Plan</button>
+</nav>
+<div id="dim">Tap anywhere to wake the screen</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== EDIT THESE DEFAULTS FOR YOUR PRODUCT ===== */
+var STORAGE_KEY = "lr_v1";
+var MAX_GAIN = 0.5;   /* hard ceiling for the sound level */
+var PLAN = [
+ {t:"Set the anchors",
+  bed:"Choose a wake-up time and a bedtime you can keep every day, weekends too. Set them on the Sleep tab.",
+  meal:"Set 5 eating times: 3 meals and 2 snacks, a few hours apart. Offer food at those times only. Set them on the Meals tab.",
+  say:"It's dinner time. You can eat as much or as little as you like."},
+ {t:"Same steps, same order",
+  bed:"Do the wind-down steps in the same order every night, starting 30 minutes before lights out.",
+  meal:"Put one food they already like on every plate. Add 3 to 5 safe foods on the Meals tab.",
+  say:"First bath, then pyjamas, then story, then sleep."},
+ {t:"Make it calm",
+  bed:"Dim the lights, switch screens off and keep voices low during wind-down.",
+  meal:"Add one learning food in a tiny portion next to the safe food. Don't ask them to eat it.",
+  say:"That's a new one. It can sit on your plate."},
+ {t:"Hold the time",
+  bed:"Keep lights out within the same half hour tonight, even if they seem less tired.",
+  meal:"Eat the same food in front of them if you can, and serve family style.",
+  say:"Mmm, I like this one."},
+ {t:"No bargaining",
+  bed:"Keep the routine short and predictable. Say what comes next before each step.",
+  meal:"No bribes, no dessert deals, no \"one more bite\". Praise sitting at the table, not eating.",
+  say:"You don't have to eat it. You can leave it on the plate."},
+ {t:"Handle the stalling",
+  bed:"If they get out of bed, walk them back calmly with few words and no new activities.",
+  meal:"Offer the learning food again. Repeating it matters more than finishing it.",
+  say:"It's sleep time. I'll see you in the morning."},
+ {t:"Review and repeat",
+  bed:"Look at the Sleep diary: time to fall asleep and night wakings. Keep what is working.",
+  meal:"Count the days you offered a learning food. Celebrate small wins like sniffing or touching.",
+  say:"You tried something new today. Well done."}
+];
+/* Standard toddler meal plan (ages about 1 to 3). Order: Mon..Sun. Keys match meal ids. */
+var MEALPLAN = [
+ {n:"Monday",    b:"Oat porridge with mashed banana",            s1:"Cheese cubes and soft cucumber sticks",        l:"Scrambled egg, toast fingers and steamed peas",        s2:"Plain full-cream yoghurt with soft fruit",        d:"Chicken and vegetable bolognese with soft pasta"},
+ {n:"Tuesday",   b:"Scrambled egg on toast fingers with quartered cherry tomatoes", s1:"Ripe pear slices and a rice cake", l:"Lentil and butternut squash soup with bread soldiers", s2:"Hummus with soft pita and steamed carrot sticks", d:"Flaked baked fish, mashed potato and green beans"},
+ {n:"Wednesday", b:"Plain yoghurt, mashed berries and oat cereal", s1:"Half a banana and a cheese stick",          l:"Cheese and tomato toastie strips with cucumber",       s2:"Boiled egg quarters and a cracker",               d:"Soft beef stew with rice and carrots"},
+ {n:"Thursday",  b:"Cream of wheat porridge with milk and mashed fruit", s1:"Soft melon or clementine segments (pips out)", l:"Rice with shredded chicken and mixed vegetables",     s2:"Cottage cheese on toast fingers",                 d:"Shredded chicken, mashed sweet potato and broccoli"},
+ {n:"Friday",    b:"Wholewheat pancake strips with soft fruit",    s1:"Mashed avocado on toast fingers",             l:"Low-salt tuna mash sandwich fingers with cucumber", s2:"Plain yoghurt with soft fruit",       d:"Mini meatballs with rice and steamed veg"},
+ {n:"Saturday",  b:"Cheese omelette strips and toast fingers",     s1:"Soft mango or watermelon cubes",              l:"Leftover soup or stew with bread",                    s2:"Cheese and crackers",                             d:"Family meal: roast chicken, roast squash and soft greens"},
+ {n:"Sunday",    b:"French toast fingers with berries",            s1:"A boiled egg",                                 l:"Sweet potato and bean mash with soft veg",            s2:"Banana with plain yoghurt",                       d:"Mince and vegetable shepherd's pie"}
+];
+/* =============================================== */
+
+var DEFAULTS = {
+  child:"", wake:"06:30", bedtime:"19:00", start:null,
+  meals:[
+    {id:"b", name:"Breakfast", time:"07:00"},
+    {id:"s1",name:"Morning snack", time:"09:30"},
+    {id:"l", name:"Lunch", time:"12:00"},
+    {id:"s2",name:"Afternoon snack", time:"15:00"},
+    {id:"d", name:"Dinner", time:"17:30"}
+  ],
+  steps:["Bath and pyjamas","Teeth and toilet","Calm story and cuddle","Lights out"],
+  safe:[], learn:[], days:{}
+};
+var state = JSON.parse(JSON.stringify(DEFAULTS));
+state.learned=[];
+var tab = "today";
+var eatSlot = null, eatRes = "ate", eatDraft = "", editBuf = null, pendingImport = null, importMsg = "";
+var mpDay = null; /* 0=Mon..6=Sun, null = today */
+var sound = "rain", minutes = 30, vol = 30;
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function pad(n){return n<10?"0"+n:""+n;}
+function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function today(){return keyOf(new Date());}
+function keyBack(n){var d=new Date();d.setDate(d.getDate()-n);return keyOf(d);}
+function dayNum(k){var p=k.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000);}
+function toMin(s){var p=(s||"").split(":");var h=parseInt(p[0],10),m=parseInt(p[1],10);return (isNaN(h)||isNaN(m))?null:h*60+m;}
+function fmtMin(t){
+  var m=((t%1440)+1440)%1440, d=new Date(); d.setHours(Math.floor(m/60),m%60,0,0);
+  try{return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}catch(e){return pad(Math.floor(m/60))+":"+pad(m%60);}
+}
+
+/* ---------- storage ---------- */
+function applyData(o){
+  if(!o||typeof o!=="object") return;
+  ["child","wake","bedtime","start","lastBackup"].forEach(function(k){ if(typeof o[k]==="string") state[k]=o[k]; });
+  if(o.tipHidden) state.tipHidden=true;
+  if(Array.isArray(o.learned)) state.learned=o.learned.filter(function(x){return typeof x==="string";}).slice(0,100);
+  if(Array.isArray(o.meals)&&o.meals.length) state.meals=o.meals.filter(function(m){return m&&typeof m.id==="string"&&typeof m.name==="string";}).map(function(m){return {id:m.id,name:m.name,time:typeof m.time==="string"?m.time:"12:00"};});
+  if(!state.meals.length) state.meals=JSON.parse(JSON.stringify(DEFAULTS.meals));
+  if(Array.isArray(o.steps)&&o.steps.length) state.steps=o.steps.slice(0,8).map(String);
+  if(Array.isArray(o.safe)) state.safe=o.safe.map(String);
+  if(Array.isArray(o.learn)) state.learn=o.learn.map(String);
+  if(o.days&&typeof o.days==="object"){
+    var days={};
+    Object.keys(o.days).forEach(function(k){
+      var d=o.days[k]; if(!d||typeof d!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      if(Array.isArray(d.eats)) d.eats=d.eats.filter(function(e){return e&&typeof e.t==="string";}).map(function(e){return {s:String(e.s||""),t:e.t.slice(0,60),r:(e.r==="ate"||e.r==="tried"||e.r==="refused")?e.r:"ate"};});
+      if(typeof d.bedMin!=="number"||!(d.bedMin>=1&&d.bedMin<=240)) delete d.bedMin; else d.bedMin=Math.round(d.bedMin);
+      if(typeof d.bedStart!=="number") delete d.bedStart;
+      if(d.calm) d.calm=true; else delete d.calm;
+      days[k]=d;
+    });
+    state.days=days;
+  }
+}
+function load(){
+  try{
+    var s=localStorage.getItem(STORAGE_KEY);
+    if(!s) return;
+    applyData(JSON.parse(s));
+  }catch(e){}
+}
+function save(){ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){} }
+function prune(){
+  var cut=dayNum(keyBack(60));
+  Object.keys(state.days).forEach(function(k){ if(dayNum(k)<cut) delete state.days[k]; });
+}
+
+/* ---------- day records ---------- */
+function getDay(k){ return state.days[k||today()] || {meals:{},steps:[],plate:{},sleep:{},eats:[]}; }
+function ensureDay(k){
+  k=k||today();
+  if(!state.days[k]) state.days[k]={meals:{},steps:[],plate:{},sleep:{},eats:[]};
+  var d=state.days[k];
+  d.meals=d.meals||{}; d.steps=d.steps||[]; d.plate=d.plate||{}; d.sleep=d.sleep||{}; d.eats=d.eats||[];
+  return d;
+}
+function routineDone(k){ var d=state.days[k]; return !!(d&&d.complete); }
+function allTicked(d){
+  if(!state.steps.length) return false;
+  for(var i=0;i<state.steps.length;i++){ if(!d.steps||!d.steps[i]) return false; }
+  return true;
+}
+function stepCount(k){ var d=getDay(k),n=0; state.steps.forEach(function(_,i){ if(d.steps&&d.steps[i]) n++; }); return n; }
+function streak(){
+  var n=0,i=0;
+  if(!routineDone(keyBack(0))) i=1;
+  while(i<60 && routineDone(keyBack(i))){ n++; i++; }
+  return n;
+}
+function plateFor(k){
+  var n=dayNum(k);
+  return {
+    safe: state.safe.length? state.safe[n%state.safe.length] : null,
+    learn: state.learn.length? state.learn[n%state.learn.length] : null
+  };
+}
+function planDay(){
+  if(!state.start){ state.start=today(); save(); }
+  var diff=dayNum(today())-dayNum(state.start);
+  if(diff<0) diff=0;
+  return {day:(diff%7)+1, week:Math.floor(diff/7)+1};
+}
+
+/* ---------- weekly stats ---------- */
+var ONSET={"lt15":10,"15-30":22,"30-60":45,"60+":75};
+var ONSET_LABEL={"lt15":"Under 15 min","15-30":"15 to 30 min","30-60":"30 to 60 min","60+":"Over 60 min"};
+var WAK={"0":0,"1":1,"2":2,"3":3};
+var RES_LABEL={ate:"Ate well",tried:"Tried a bit",refused:"Refused"};
+function stats(){
+  var s={nights:0,mealsLogged:0,mealsPossible:state.meals.length*7,safe:0,learn:0,ate:0,onsetSum:0,onsetN:0,wakSum:0,wakN:0,react:0,bedSum:0,bedN:0,calm:0};
+  for(var i=0;i<7;i++){
+    var k=keyBack(i), d=state.days[k]; if(!d) continue;
+    if(routineDone(k)) s.nights++;
+    state.meals.forEach(function(m){ var r=d.meals&&d.meals[m.id]&&d.meals[m.id].r; if(r){ s.mealsLogged++; if(r==="ate") s.ate++; } });
+    if(d.plate&&d.plate.safe) s.safe++;
+    if(d.plate&&d.plate.learn) s.learn++;
+    if(d.plate&&d.plate.react) s.react++;
+    if(d.calm) s.calm++;
+    if(typeof d.bedMin==="number"){ s.bedSum+=d.bedMin; s.bedN++; }
+    if(d.sleep&&d.sleep.onset&&ONSET[d.sleep.onset]){ s.onsetSum+=ONSET[d.sleep.onset]; s.onsetN++; }
+    if(d.sleep&&d.sleep.wak!==undefined&&WAK[d.sleep.wak]!==undefined){ s.wakSum+=WAK[d.sleep.wak]; s.wakN++; }
+  }
+  s.onsetAvg=s.onsetN?Math.round(s.onsetSum/s.onsetN):null;
+  s.bedAvg=s.bedN?Math.round(s.bedSum/s.bedN):null;
+  s.wakAvg=s.wakN?(Math.round(10*s.wakSum/s.wakN)/10):null;
+  return s;
+}
+function summaryText(){
+  var s=stats(), name=state.child||"My child";
+  var L=[];
+  L.push(name+": last 7 days (Little Routines diary)");
+  L.push("Bedtime: "+state.bedtime+"  Wake: "+state.wake);
+  L.push("Full routine completed: "+s.nights+" of 7 nights");
+  L.push("Bedtime routine took (avg): "+(s.bedAvg!==null?"about "+s.bedAvg+" min ("+s.bedN+" nights timed)":"not timed"));
+  L.push("Days a calm moment was logged: "+s.calm+" of 7");
+  L.push("Time to fall asleep (avg): "+(s.onsetAvg!==null?"about "+s.onsetAvg+" min ("+s.onsetN+" nights logged)":"not logged"));
+  L.push("Night wakings (avg): "+(s.wakAvg!==null?s.wakAvg+" per night, 3+ counted as 3":"not logged"));
+  L.push("Meals and snacks logged: "+s.mealsLogged+" of "+s.mealsPossible+"; ate well: "+s.ate);
+  L.push("Days a safe food was served: "+s.safe+" of 7");
+  L.push("Days a learning food was offered: "+s.learn+" of 7");
+  var cnt={}, tot=0, ref=0;
+  for(var si=0;si<7;si++){ var sd=state.days[keyBack(si)]; if(!sd||!sd.eats) continue;
+    sd.eats.forEach(function(e){ var k=e.t.toLowerCase(); cnt[k]=(cnt[k]||0)+1; tot++; if(e.r==="refused") ref++; }); }
+  var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,5).map(function(k){return k+" ("+cnt[k]+")";});
+  L.push("Food diary entries: "+tot+(tot?"; refused: "+ref+"; most logged: "+top.join(", "):""));
+  L.push("Safe foods: "+(state.safe.join(", ")||"none listed"));
+  L.push("Foods being introduced: "+(state.learn.join(", ")||"none listed"));
+  return L.join("\n");
+}
+
+/* ---------- renderers ---------- */
+/* ---------- slot sync, celebrate, toast ---------- */
+function bestRes(d,slot){ var has={}; (d.eats||[]).forEach(function(e){ if(e.s===slot) has[e.r]=1; }); return has.ate?"ate":has.tried?"tried":has.refused?"refused":null; }
+function syncSlot(d,slot){
+  if(!slot) return;
+  d.meals[slot]=d.meals[slot]||{};
+  var m=d.meals[slot], b=bestRes(d,slot);
+  if(m.auto||!m.r){ if(b){ m.r=b; m.auto=true; } else { delete m.r; delete m.auto; } }
+}
+function celebrate(){
+  try{ if(navigator.vibrate) navigator.vibrate([40,30,40]); }catch(e){}
+  var fx=$("fx"); if(!fx) return;
+  var em=["⭐","🌙","✨","💤","🌟"], h="";
+  for(var i=0;i<22;i++){ h+='<i style="left:'+Math.floor(Math.random()*95)+'%;animation-delay:'+(Math.random()*0.6).toFixed(2)+'s">'+em[i%em.length]+'</i>'; }
+  fx.innerHTML=h; setTimeout(function(){ fx.innerHTML=""; },3200);
+}
+var undoSnap=null, undoKey=null, toastTimer=null;
+function toast(msg,canUndo){
+  var t=$("toast"); if(!t) return;
+  $("toast-msg").textContent=msg; $("toast-undo").style.display=canUndo?"":"none";
+  t.className="toast on"; clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.className="toast"; },7000);
+}
+
+/* ---------- quick log: parse what the parent says or types ---------- */
+var NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,ten:10,fifteen:15,twenty:20,"twenty five":25,thirty:30,forty:40,"forty five":45,fifty:50,sixty:60,ninety:90};
+function numWord(w){ w=String(w).toLowerCase(); return NUMW.hasOwnProperty(w)?NUMW[w]:parseFloat(w); }
+function cap(x){ return x?x.charAt(0).toUpperCase()+x.slice(1):x; }
+function slotFromText(l){
+  var ids=state.meals.map(function(m){return m.id;});
+  function ok(id){ return ids.indexOf(id)!==-1?id:null; }
+  if(/\bbreakfast\b/.test(l)) return ok("b");
+  if(/\blunch\b/.test(l)) return ok("l");
+  if(/\b(dinner|supper|evening meal)\b/.test(l)) return ok("d");
+  if(/\bmorning\b.*\bsnack\b|\bsnack\b.*\bmorning\b|\belevenses\b/.test(l)) return ok("s1");
+  if(/\bafternoon\b.*\bsnack\b|\bsnack\b.*\bafternoon\b/.test(l)) return ok("s2");
+  if(/\bsnack\b/.test(l)){ var n=new Date(); return ok((n.getHours()*60+n.getMinutes()<13*60)?"s1":"s2"); }
+  return null;
+}
+function resFromText(l){
+  if(/\b(refus\w*|wouldn'?t|would not|won'?t|didn'?t (want|eat|touch|like|have)|did not (want|eat|touch|like)|rejected|spat|threw|hated|no thanks|not hungry|skipped)\b/.test(l)) return "refused";
+  if(/\b(tried|a bit|a little|nibbl\w*|picked|tasted|some of|half|licked|pushed)\b/.test(l)) return "tried";
+  return "ate";
+}
+function foodFromText(l){
+  var s=" "+l+" ";
+  s=s.replace(/\b(refus\w*|rejected|wouldn'?t|would not|won'?t|didn'?t|did not|ate|eaten|eat|finished|loved|devoured|enjoyed|had|tried|tasted|nibbled|picked at|picked|a bit of|a little of|a bit|a little|some of|half of|half|all of|breakfast|lunch|dinner|supper|snack|morning|afternoon|evening meal|elevenses|for|at|he|she|they|i|we|my|our|his|her|their|the|today|tonight|this|that|please|log|add|record|want|wanted|to|touch|like|liked|them|it|well|just|only|really|was|were|is|are|also|then|all|up)\b/g," ");
+  s=s.replace(/[.,!?;]/g," ").replace(/\s+/g," ").trim().replace(/^(an?|of|and|with)\s+/,"").replace(/\s+(and|with)$/,"");
+  return cap(s.slice(0,60));
+}
+function minsFrom(l){
+  if(/\b(straight ?away|right away|immediately|instantly|quickly|in no time)\b/.test(l)) return 5;
+  if(/\bhalf an? hour\b/.test(l)) return 30;
+  var m=l.match(/\b(\d+(?:\.\d+)?|an?|one|two|three|four)\s*hours?(\s*and a half)?\b/);
+  if(m) return numWord(m[1])*60+(m[2]?30:0);
+  m=l.match(/\b(\d+|five|ten|fifteen|twenty five|twenty|thirty|forty five|forty|fifty|sixty|ninety)\s*(?:min|mins|minutes?)\b/);
+  if(m) return numWord(m[1]);
+  return null;
+}
+function bucket(m){ return m<15?"lt15":m<=30?"15-30":m<=60?"30-60":"60+"; }
+function parseQuick(text){
+  var raw=String(text||"").trim(); if(!raw) return null;
+  var l=raw.toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g," ");
+  if(/\b(routine|steps)\b[^.]*\b(done|complete\w*|finished)\b|\b(done|finished|completed) (with )?(the |our )?(bedtime )?(routine|steps)\b|\bdid (the |our )?(bedtime )?routine\b/.test(l)) return {routine:true};
+  var sleepWord=/\b(asleep|slept|sleep|woke|wake|woken|waking|wakings)\b/.test(l) && !/\b(breakfast|lunch|dinner|supper|snack)\b/.test(l);
+  if(sleepWord){
+    var sl={}, mm;
+    if(/\b(asleep|to sleep|settled|went down|took)\b/.test(l)){ var mins=minsFrom(l); if(mins!==null&&!isNaN(mins)) sl.onset=bucket(mins); }
+    if(/\b(slept through|no wakings|didn'?t wake|did not wake|never woke|slept all night)\b/.test(l)) sl.wak="0";
+    else if(/\b(woke|wake|woken|waking|wakings)\b/.test(l)){
+      mm=l.match(/\b(once|twice|thrice|three times|four times|five times|(\d+) times?)\b/);
+      if(mm){ var c=mm[1]==="once"?1:mm[1]==="twice"?2:(mm[2]?parseInt(mm[2],10):3); sl.wak=String(c>3?3:c); }
+    }
+    if(sl.onset||sl.wak!==undefined) return {sleep:sl};
+    return null;
+  }
+  var slot=slotFromText(l), res=resFromText(l), food=foodFromText(l);
+  if(!slot){ slot=nearestSlot(); }
+  if(!food && !/\b(refus\w*|ate|eaten|finished|tried|nibbl\w*|skipped|didn'?t)\b/.test(l) && !slotFromText(l)) return null;
+  return {meal:{slot:slot,res:res,food:food}};
+}
+function slotName(id){ var m=state.meals.filter(function(x){return x.id===id;})[0]; return m?m.name:""; }
+function applyQuick(a){
+  var k=today(), snap=state.days[k]?JSON.stringify(state.days[k]):null;
+  var d=ensureDay(), msg="";
+  if(a.routine){
+    d.steps=state.steps.map(function(){return true;}); var was=d.complete; d.complete=allTicked(d);
+    msg="Bedtime routine done. Sleep well tonight."; if(d.complete&&!was) celebrate();
+  }else if(a.sleep){
+    var bits=[];
+    if(a.sleep.onset){ d.sleep.onset=a.sleep.onset; bits.push("fell asleep in "+ONSET_LABEL[a.sleep.onset].toLowerCase()); }
+    if(a.sleep.wak!==undefined){ d.sleep.wak=a.sleep.wak; bits.push(a.sleep.wak==="0"?"no night wakings":"woke "+(a.sleep.wak==="3"?"3 or more":a.sleep.wak)+(a.sleep.wak==="1"?" time":" times")); }
+    msg="Logged: "+bits.join(", ");
+  }else if(a.meal){
+    var mt=a.meal;
+    d.meals[mt.slot]=d.meals[mt.slot]||{};
+    if(mt.food){ if(d.eats.length<40) d.eats.push({s:mt.slot,t:mt.food,r:mt.res}); syncSlot(d,mt.slot); }
+    else { d.meals[mt.slot].r=mt.res; delete d.meals[mt.slot].auto; }
+    msg="Logged: "+(mt.food?mt.food+" · ":"")+slotName(mt.slot)+" · "+RES_LABEL[mt.res];
+  }
+  save(); undoSnap=snap; undoKey=k;
+  return msg;
+}
+function doUndo(){
+  if(undoKey===null) return;
+  if(undoSnap===null) delete state.days[undoKey]; else state.days[undoKey]=JSON.parse(undoSnap);
+  undoKey=null; undoSnap=null; save(); render(); $("toast").className="toast";
+}
+function setStatus(t){ var e=$("q-status"); if(e) e.textContent=t; }
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, listening=false;
+function syncMic(){ var b=$("micBtn"); if(!b) return; b.className="mic"+(listening?" live":""); b.innerHTML=listening?"&#9209; Listening... tap to stop":"&#127908; Tap and talk"; }
+function openSheet(){
+  $("sheet").className="sheet on";
+  $("micBtn").style.display=SR?"block":"none";
+  $("q-text").value="";
+  setStatus(SR?"Tap the mic and just say it. Or type below.":"Type below, or tap the mic on your keyboard to dictate.");
+  if(!SR) setTimeout(function(){ try{$("q-text").focus();}catch(e){} },50);
+}
+function closeSheet(){ try{ if(rec&&listening) rec.abort(); }catch(e){} listening=false; syncMic(); $("sheet").className="sheet"; }
+function submitQuick(text){
+  var a=parseQuick(text);
+  if(!a){ setStatus("Didn't catch that. Try: “ate toast for breakfast” or “fell asleep in 10 minutes”."); return; }
+  var msg=applyQuick(a); closeSheet(); render(); toast(msg,true);
+}
+function startListening(){
+  if(!SR) return;
+  var heard="", fin="";
+  try{
+    rec=new SR(); rec.lang=navigator.language||"en-US"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    rec.onresult=function(e){
+      var t="";
+      for(var i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=e.results[i][0].transcript; }
+      if(t){ heard=t; setStatus("Heard: “"+t+"”"); var q=$("q-text"); if(q) q.value=t; }
+    };
+    rec.onend=function(){ listening=false; syncMic(); var t=(fin||heard).trim(); if(t) submitQuick(t); };
+    rec.onerror=function(e){
+      listening=false; syncMic();
+      var er=e&&e.error;
+      setStatus(er==="not-allowed"||er==="service-not-allowed"?"The microphone is blocked. Allow it in your browser settings, or tap the mic on your keyboard.":er==="no-speech"?"Didn't hear anything. Tap the mic and try again.":"Voice isn't working here. Type it, or tap the mic on your keyboard.");
+    };
+    rec.start(); listening=true; syncMic(); setStatus("Listening... say it naturally.");
+  }catch(err){ listening=false; syncMic(); setStatus("Voice isn't available here. Type it, or tap the mic on your keyboard."); }
+}
+
+function resBadge(r){
+  if(!r) return '<span class="badge">not logged</span>';
+  return '<span class="badge '+(r==="ate"?"g":r==="tried"?"o":"r")+'">'+RES_LABEL[r]+'</span>';
+}
+function seg(action, items, current, extra){
+  return '<div class="seg">'+items.map(function(it){
+    var on=(current&&typeof current==="object")?!!current[it.v]:current===it.v;
+    return '<button type="button" class="'+(it.c||"")+'" data-a="'+action+'" data-v="'+esc(it.v)+'" '+(extra||"")+' aria-pressed="'+(on?"true":"false")+'">'+esc(it.l)+'</button>';
+  }).join("")+'</div>';
+}
+
+function greet(){ var h=new Date().getHours(); return h<12?"Good morning":h<18?"Good afternoon":"Good evening"; }
+function stepButtons(day){
+  return state.steps.map(function(t,i){
+    var on=day.steps&&day.steps[i];
+    return '<button type="button" class="step'+(on?" done":"")+'" data-a="step" data-i="'+i+'" aria-pressed="'+(on?"true":"false")+'"><span class="box">&#10003;</span><span class="label">'+esc(t)+'</span></button>';
+  }).join("");
+}
+function heroCards(day){
+  var n=new Date(), now=n.getHours()*60+n.getMinutes(), b=toMin(state.bedtime), sl=day.sleep||{}, out="";
+  if(now<11*60 && !(sl.onset&&sl.wak!==undefined)){
+    out+='<section class="card hero"><h2>Good morning. How was last night?</h2>'
+      +'<label class="k">How long to fall asleep?</label>'
+      +seg("onset",[{v:"lt15",l:"Under 15 min"},{v:"15-30",l:"15 to 30"},{v:"30-60",l:"30 to 60"},{v:"60+",l:"Over 60"}],sl.onset)
+      +'<label class="k" style="margin-top:8px">Night wakings</label>'
+      +seg("wak",[{v:"0",l:"None"},{v:"1",l:"1"},{v:"2",l:"2"},{v:"3",l:"3 or more"}],sl.wak)+'</section>';
+  }
+  if(b!==null && now>=b-45){
+    var c=stepCount(today()), pct=state.steps.length?Math.round(100*c/state.steps.length):0;
+    out+='<section class="card hero"><h2>Bedtime routine</h2>'+stepButtons(day)
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="msg">'+(state.steps.length&&c===state.steps.length?"Routine complete"+(typeof day.bedMin==="number"?" in "+day.bedMin+" min":"")+". Sleep well tonight.":"")+'</div>'
+      +'<button type="button" class="btn ghost" data-a="gosleep">Play the wind-down sound</button></section>';
+  }
+  var cand=null, nxt=null;
+  state.meals.forEach(function(m){
+    var t=toMin(m.time); if(t===null) return;
+    var logged=!!(day.meals[m.id]&&day.meals[m.id].r);
+    if(logged) return;
+    if(t<=now+30){ if(!cand||t>toMin(cand.time)) cand=m; }
+    else if(!nxt||t<toMin(nxt.time)) nxt=m;
+  });
+  var todayI=(n.getDay()+6)%7;
+  if(cand){
+    var idea=MEALPLAN[todayI][cand.id], cur=day.meals[cand.id]||{};
+    out+='<section class="card hero"><h2>Right now</h2><div class="big">'+esc(cand.name)+'</div>'
+      +(idea?'<p class="note" style="margin:4px 0 10px">Plan idea: '+esc(idea)+'</p>':'')
+      +seg("meal",[{v:"ate",l:"Ate well",c:"g"},{v:"tried",l:"Tried a bit",c:"o"},{v:"refused",l:"Refused",c:"r"}],cur.r,'data-id="'+cand.id+'"')
+      +'<button type="button" class="btn ghost" data-a="openq">&#127908; Say or type what they ate</button></section>';
+  }else if(nxt){
+    out+='<section class="card hero"><h2>Coming up</h2><div class="big">'+esc(nxt.name)+' at '+fmtMin(toMin(nxt.time))+'</div>'
+      +'<button type="button" class="btn ghost" data-a="openq">&#127908; Log something now</button></section>';
+  }else{
+    out+='<section class="card hero"><h2>Meals today</h2><div class="big">All logged</div>'
+      +'<button type="button" class="btn ghost" data-a="openq">&#127908; Add another food</button></section>';
+  }
+  return out;
+}
+
+/* ---------- rescue, wins, share ---------- */
+var rescueOpen=false, rescueTab="melt";
+var RESCUE={
+  melt:{t:"Meltdown right now",steps:[
+    "Breathe out slowly, once or twice. You are the calm they borrow from.",
+    "Get low, get close, keep your voice quiet and slow. Make it safe: move anything that could hurt.",
+    "Name it once: \"You are really upset. I am right here.\" Then stop talking.",
+    "Hold the limit kindly and do not bargain. No new treats, no new threats.",
+    "Wait. It is allowed to take a few minutes. Offer a cuddle, but do not force one.",
+    "When it passes, reconnect: a hug, a drink, a quiet moment. Talk about it later, in one sentence."],
+    say:"I won't let you throw that. I'm here when you're ready for a cuddle."},
+  settle:{t:"Won't settle at bedtime",steps:[
+    "Keep the lights low and your voice boring. Same steps, same order, no new games.",
+    "Quick check: hungry, thirsty, too hot or too cold, nappy? Fix it once, calmly.",
+    "Say your goodnight line, give one hug and leave the room, or sit quietly near the door if that is your plan.",
+    "If they get up or call, walk them back calmly with the same words. Short, kind, repeat.",
+    "Skip screens and bright light. Play the wind-down sound if it helps.",
+    "Don't start a new fight at 9pm. Tomorrow starts with a fresh plan."],
+    say:"It's sleep time. I love you. I'll see you in the morning."}
+};
+function rescueCard(){
+  var R=RESCUE[rescueTab];
+  return '<section class="card hero" id="rescue"><h2>Need help right now</h2>'
+    +seg("rescuetab",[{v:"melt",l:"Meltdown"},{v:"settle",l:"Won't settle"}],rescueTab)
+    +'<h3 style="margin:12px 0 6px">'+esc(R.t)+'</h3>'
+    +'<ol style="margin:0 0 8px;padding-left:20px">'+R.steps.map(function(x){return '<li style="margin:6px 0">'+esc(x)+'</li>';}).join("")+'</ol>'
+    +'<div class="say">&ldquo;'+esc(R.say)+'&rdquo;</div>'
+    +'<p class="note" style="margin:10px 0 0">If you feel you might lose your temper, put them somewhere safe and step away for a minute. If you are worried about their health, speak to your paediatrician.</p>'
+    +'<button type="button" class="btn ghost" data-a="rescueclose">Close</button></section>';
+}
+function winCard(day){
+  var w=[], c=stepCount(today()), n=state.steps.length, mealsLogged=0, offered=0;
+  state.meals.forEach(function(m){ if(day.meals[m.id]&&day.meals[m.id].r) mealsLogged++; });
+  if(n&&c===n) w.push("You finished the whole bedtime routine"+(typeof day.bedMin==="number"?" in "+day.bedMin+" min":"")+".");
+  else if(c>0) w.push("You did "+c+" of "+n+" bedtime steps. That counts.");
+  if(mealsLogged) w.push("You logged "+mealsLogged+(mealsLogged===1?" meal":" meals")+" with no pressure.");
+  if(day.plate&&day.plate.learn) w.push("You offered something new at the table.");
+  if(day.sleep&&day.sleep.onset) w.push("You tracked last night's sleep.");
+  if(day.calm) w.push("You stayed calm in a hard moment.");
+  if(!w.length) w.push("You are here and you are trying. That is the first win.");
+  return '<section class="card"><h2>Today\'s win</h2><ul style="margin:0 0 6px;padding-left:20px">'
+    +w.map(function(x){return '<li style="margin:4px 0">'+esc(x)+'</li>';}).join("")+'</ul>'
+    +'<button type="button" class="btn ghost sm" style="margin-top:6px" data-a="calm" aria-pressed="'+(day.calm?"true":"false")+'">'+(day.calm?'&#10003; Calm moment logged':'I stayed calm in a hard moment')+'</button></section>';
+}
+function planText(){
+  var name=state.child||"Our little one", L=[], P=PLAN[planDay().day-1];
+  L.push(name+": our daily plan (Little Routines)");
+  L.push("Wake: "+fmtMin(toMin(state.wake))+"   Bedtime: "+fmtMin(toMin(state.bedtime)));
+  L.push("");
+  L.push("Bedtime steps, in this order:");
+  state.steps.forEach(function(t,i){ L.push((i+1)+". "+t); });
+  L.push("");
+  L.push("Meal times:");
+  state.meals.forEach(function(m){ var t=toMin(m.time); L.push("- "+m.name+(t!==null?" at "+fmtMin(t):"")); });
+  L.push("");
+  L.push("At the table: offer the food, they decide how much. No pressure, no bribes.");
+  L.push("What we say at bedtime: \""+P.say+"\"");
+  L.push("When there is a meltdown: stay calm, stay close, hold the limit, no bargaining.");
+  return L.join("\n");
+}
+var TRACKS=[{"id": "sleep", "name": "Sleep Foundations", "tag": "Make bedtime predictable and boring, on purpose.", "lessons": [{"id": "s1", "t": "The wind-down that works", "b": "Children settle more easily when the evening runs in the same order every night. The order matters more than the exact minutes. Start the wind-down about 30 to 45 minutes before lights out: dim the lights, lower your voice, switch off screens.", "say": "It's almost sleep time. First bath, then pyjamas, then a story.", "do": "Pick your 4 steps and do them in the same order tonight."}, {"id": "s2", "t": "Boring on purpose", "b": "A calm, dull bedtime is a good bedtime. Skip new games, big reactions and long negotiations. Keep the same words and the same tone each night, so your child's body learns what comes next.", "say": "Lights out now. I love you. See you in the morning.", "do": "Choose one goodnight line and use it every night this week."}, {"id": "s3", "t": "When they call out or get up", "b": "Walk them back calmly, with the same short words, every time. Keep the lights low and skip the chat. Staying kind and consistent matters more than getting it perfect on the first night.", "say": "It's night time. Back to bed. I'm right here.", "do": "Decide now what you will say if they get up, so you're not inventing it at 9pm."}, {"id": "s4", "t": "Night wakings and early mornings", "b": "Brief and calm is the rule: check the basics once, keep the lights low and keep the same words. Many early starts improve with a darker room and a consistent morning wake time. If sleep worries you, loud snoring or pauses in breathing need a doctor.", "say": "It's still sleep time. Let's rest a bit more.", "do": "Note the wake time and night wakings on the Sleep tab for 3 mornings."}]}, {"id": "feelings", "name": "Big Feelings", "tag": "Handle the meltdown without making it bigger.", "lessons": [{"id": "f1", "t": "What a tantrum really is", "b": "A toddler's feelings are bigger than their skills. A tantrum is overwhelm, not manipulation, and it usually passes. Your steady presence helps more than words, rewards or threats.", "say": "You're really upset. I'm right here.", "do": "Next meltdown, count three slow breaths before you say anything."}, {"id": "f2", "t": "Name it, hold the limit", "b": "Do both: say the feeling and keep the boundary. You can accept the feeling without giving in to the demand. Keep it short, because long explanations don't land in the middle of a meltdown.", "say": "You're angry that it's time to go. I won't let you hit. I'll stay with you.", "do": "Write your one-line limit for the thing that causes most battles."}, {"id": "f3", "t": "Two choices, not twenty", "b": "Toddlers want control, so give small real choices inside your limit. Two options, both fine with you, offered calmly. It reduces the fights and lets them feel in charge of something.", "say": "Red cup or blue cup?", "do": "Offer one two-choice question at dinner and one at bedtime."}, {"id": "f4", "t": "Repair afterwards", "b": "When it's over, reconnect with a cuddle, a drink or quiet time. Talk about it in one short sentence, and keep it free of blame. It teaches that feelings are survivable and the relationship is safe.", "say": "That was hard. I'm still here. I love you.", "do": "After the next meltdown, reconnect first and talk second."}]}, {"id": "calm", "name": "The Calm Parent", "tag": "Be kind and firm, and forgive yourself on the bad days.", "lessons": [{"id": "c1", "t": "Kind and firm at once", "b": "You don't have to choose between warmth and limits. The calm, clear parent does both: warm in tone, firm in action. Kind doesn't mean giving in, and firm doesn't mean shouting.", "say": "I love you, and the answer is still no.", "do": "Pick one limit you'll hold calmly this week."}, {"id": "c2", "t": "Scripts for the hard moments", "b": "Tired brains forget. Short ready-made lines help you stay steady. Save two or three scripts in your phone and use them word for word until they feel natural.", "say": "I won't let you do that. Let's find something else.", "do": "Share your two scripts with your partner or nanny."}, {"id": "c3", "t": "When you lose it: repair", "b": "Every parent snaps sometimes. What matters most is the repair: calm down, then go back and say it plainly. It models how to make things right and keeps the relationship strong.", "say": "I got too loud. That wasn't okay. I'm sorry. Let's try again.", "do": "If you lose it this week, repair within the hour."}, {"id": "c4", "t": "One plan, everyone on board", "b": "Children test the gaps between adults. Agree on the few rules that matter and use the same words. Use the Share our plan button so your partner, mum or nanny holds the same plan.", "say": "Same rules, same words, whoever is putting you to bed.", "do": "Send the plan to one other caregiver tonight."}]}, {"id": "feeding", "name": "Mealtime Calm", "tag": "Take the pressure off the table.", "lessons": [{"id": "m1", "t": "Your job and their job", "b": "You decide what, when and where food is offered. Your child decides whether to eat and how much. Pressure, bribes and pleading tend to backfire, while calm repetition builds trust with food.", "say": "You can eat as much or as little as you like.", "do": "Serve dinner tonight and say nothing about how much they eat."}, {"id": "m2", "t": "A safe food on every plate", "b": "Put one food they reliably eat next to the new or less-liked foods. They never feel trapped, and the plate stays calm. Use the safe-food list in the app.", "say": "There's pasta, and some broccoli if you'd like it.", "do": "Add one safe food to tonight's plate."}, {"id": "m3", "t": "Exposure without pressure", "b": "Foods often need many calm exposures before they're accepted. Serve it, let them see it and smell it, and say nothing if they ignore it. Offer again another day, in a small amount.", "say": "You don't have to eat it. It can stay on your plate.", "do": "Offer one learning food in a tiny portion this week."}, {"id": "m4", "t": "Snacks, drinks and grazing", "b": "Constant snacks and milk or juice between meals can blunt appetite for real meals. Offer set meal and snack times, with water between. The diary will show you real patterns.", "say": "Snack time is at 3. Dinner is at 6.", "do": "Check last week's food diary and set your snack times."}]}];
+
+function learnedCount(t){ var n=0; t.lessons.forEach(function(l){ if(state.learned.indexOf(l.id)>-1) n++; }); return n; }
+function renderLearn(){
+  var tot=0,done=0; TRACKS.forEach(function(t){ tot+=t.lessons.length; done+=learnedCount(t); });
+  var h='<section class="card hero"><h2>Little Routines Academy</h2><div class="big">'+done+' of '+tot+' lessons done</div>'
+    +'<p class="note" style="margin:6px 0 0">Two minutes each. One calm action to try tonight. No videos, no homework.</p></section>';
+  TRACKS.forEach(function(t){
+    h+='<section class="card"><h2>'+esc(t.name)+' &middot; '+learnedCount(t)+'/'+t.lessons.length+'</h2><p class="note" style="margin:0 0 8px">'+esc(t.tag)+'</p>';
+    t.lessons.forEach(function(l){
+      var on=state.learned.indexOf(l.id)>-1;
+      h+='<details><summary>'+(on?'&#10003; ':'')+esc(l.t)+'</summary><p>'+esc(l.b)+'</p>'
+        +'<div class="say">&ldquo;'+esc(l.say)+'&rdquo;</div>'
+        +'<p style="margin:10px 0 4px"><b>Try tonight:</b> '+esc(l.do)+'</p>'
+        +'<button type="button" class="btn ghost sm" data-a="learned" data-id="'+l.id+'" aria-pressed="'+(on?"true":"false")+'">'+(on?'&#10003; Done':'Mark as done')+'</button></details>';
+    });
+    h+='</section>';
+  });
+  return h+'<section class="card help"><p class="note" style="margin:0">General parenting guidance, not medical advice. If you are worried about your child\'s sleep, feeding or health, speak to your paediatrician.</p></section>';
+}
+function renderToday(){
+  var d=new Date(), ds;
+  try{ds=d.toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"});}catch(e){ds=today();}
+  var pd=planDay(), P=PLAN[pd.day-1], day=getDay();
+  var ev=[], w=toMin(state.wake), b=toMin(state.bedtime);
+  if(w!==null) ev.push({t:w,label:"Wake up",kind:"wake"});
+  state.meals.forEach(function(m){ var t=toMin(m.time); if(t!==null) ev.push({t:t,label:m.name,kind:"meal",id:m.id}); });
+  if(b!==null){ ev.push({t:b-30,label:"Start wind-down routine",kind:"wind"}); ev.push({t:b,label:"Lights out",kind:"bed"}); }
+  ev.sort(function(a,c){return a.t-c.t;});
+  var rows=ev.map(function(e){
+    var badge="";
+    if(e.kind==="meal") badge=resBadge(day.meals[e.id]&&day.meals[e.id].r);
+    if(e.kind==="wind") badge='<span class="badge '+(stepCount(today())===state.steps.length?"g":"")+'">'+stepCount(today())+'/'+state.steps.length+' steps</span>';
+    return '<li><span class="tm">'+fmtMin(e.t)+'</span><span class="ev">'+esc(e.label)+'</span>'+badge+'</li>';
+  }).join("");
+  var n=streak();
+  var standalone=false; try{ standalone=!!(window.navigator.standalone||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)); }catch(e){}
+  var tip=(!standalone&&!state.tipHidden)?'<section class="card tip"><h2>Keep your diary safe</h2><p style="margin:0 0 8px">Add this to your home screen so it opens like an app and your entries stay put.</p><p class="note" style="margin:0 0 10px">iPhone: tap Share, then Add to Home Screen. Android: tap the menu, then Add to Home screen.</p><button type="button" class="btn ghost sm" style="margin-top:0" data-a="hidetip">Got it</button></section>':"";
+  var speak=("speechSynthesis" in window)?'<button type="button" class="btn ghost sm" data-a="speak" data-i="'+(pd.day-1)+'">&#128266; Say it out loud</button>':"";
+  return tip
+  +'<section class="card"><div class="big">'+greet()+(state.child?', '+esc(state.child)+'\'s parent':'')+'</div><p class="sub" style="margin:2px 0 0">'+esc(ds)+'</p></section>'
+  +(rescueOpen?rescueCard():'<button type="button" class="btn ghost" style="margin-top:0;margin-bottom:12px" data-a="rescueopen">&#128153; Need help right now</button>')
+  +heroCards(day)
+  +winCard(day)
+  +'<section class="card"><h2>Today\'s rhythm</h2><ul class="tl">'+rows+'</ul>'
+  +'<p class="note">Change times on the Meals and Sleep tabs. Same times every day, weekends too.</p></section>'
+  +'<section class="card"><h2>Day '+pd.day+' of 7 &middot; Week '+pd.week+'</h2>'
+  +'<h3>'+esc(P.t)+'</h3>'
+  +'<p style="margin:8px 0 4px"><b>Bedtime:</b> '+esc(P.bed)+'</p>'
+  +'<p style="margin:8px 0 4px"><b>Meals:</b> '+esc(P.meal)+'</p>'
+  +'<div class="say">&ldquo;'+esc(P.say)+'&rdquo;</div>'+speak+'</section>'
+  +'<section class="card"><h2>Routine nights</h2><div class="big">'+n+(n===1?' night in a row':' nights in a row')+'</div>'
+  +dotsHtml()+'</section>'
+  +'<section class="card"><label class="k" for="child">Child\'s name (optional)</label>'
+  +'<input type="text" id="child" data-f="child" value="'+esc(state.child)+'" placeholder="e.g. Mia" maxlength="30"></section>';
+}
+function dotsHtml(){
+  var h='<div class="dots">';
+  for(var i=13;i>=0;i--){ h+='<i class="'+(routineDone(keyBack(i))?"on":"")+(i===0?" today":"")+'"></i>'; }
+  return h+'</div><p class="note">A night counts when every bedtime step is ticked. Large studies link a regular nightly routine with earlier bedtimes, falling asleep faster and fewer night wakings in children up to 6.</p>';
+}
+
+function tagList(list, items){
+  if(!items.length) return '<p class="empty">Nothing added yet.</p>';
+  return '<div class="tags">'+items.map(function(t,i){
+    return '<span class="tag">'+esc(t)+'<button type="button" data-a="rmfood" data-list="'+list+'" data-i="'+i+'" aria-label="Remove '+esc(t)+'">&times;</button></span>';
+  }).join("")+'</div>';
+}
+function nearestSlot(){
+  var n=new Date(), now=n.getHours()*60+n.getMinutes(), best=state.meals[0]&&state.meals[0].id, bd=1e9;
+  state.meals.forEach(function(m){ var dd=Math.abs(toMin(m.time)-now); if(dd<bd){bd=dd;best=m.id;} });
+  return best;
+}
+function recentFoods(){
+  var seen={}, out=[];
+  for(var i=0;i<14&&out.length<8;i++){
+    var d=state.days[keyBack(i)]; if(!d||!d.eats) continue;
+    for(var j=d.eats.length-1;j>=0&&out.length<8;j--){
+      var t=d.eats[j].t, lk=t.toLowerCase(); if(!seen[lk]){seen[lk]=1;out.push(t);}
+    }
+  }
+  return out;
+}
+function foodDiaryCard(){
+  if(!eatSlot||!state.meals.some(function(m){return m.id===eatSlot;})) eatSlot=nearestSlot();
+  var day=getDay(), eats=day.eats||[];
+  var slotItems=state.meals.map(function(m){return {v:m.id,l:m.name};});
+  var resItems=[{v:"ate",l:"Ate well",c:"g"},{v:"tried",l:"Tried a bit",c:"o"},{v:"refused",l:"Refused",c:"r"}];
+  var list=eats.length?eats.map(function(e,i){
+    if(editBuf&&editBuf.i===i){
+      return '<div class="eat edit"><input type="text" id="edit-eat" value="'+esc(editBuf.t)+'" maxlength="60">'
+        +seg("eeslot",slotItems,editBuf.s)+seg("eeres",resItems,editBuf.r)
+        +'<div class="row"><button type="button" class="btn sm" data-a="eesave">Save</button><button type="button" class="btn sm ghost" style="margin-top:0" data-a="eecancel">Cancel</button></div></div>';
+    }
+    var lab=RES_LABEL[e.r]||"";
+    return '<div class="eat"><button type="button" class="eatmain" data-a="eatedit" data-i="'+i+'"><b>'+esc(e.t)+'</b><span>'+esc(slotName(e.s))+(lab?" · "+lab:"")+'</span></button>'
+      +'<button type="button" class="x" data-a="eatrm" data-i="'+i+'" aria-label="Remove '+esc(e.t)+'">&times;</button></div>';
+  }).join(""):'<p class="empty">Nothing logged yet today.</p>';
+  var recent=recentFoods();
+  var quick=recent.length?'<label class="k" style="margin-top:12px">Quick add (recent foods)</label><div class="tags">'
+    +recent.map(function(t){return '<button type="button" class="chip" data-a="eatquick" data-v="'+esc(t)+'">'+esc(t)+'</button>';}).join("")+'</div>':"";
+  return '<section class="card"><h2>Food diary: what they actually ate</h2>'
+    +'<p class="note" style="margin:0 0 12px">Log whatever was eaten, crisps and treats included. No judging. An honest record shows patterns you can act on, and it is what a clinician or dietitian will ask for.</p>'
+    +'<button type="button" class="btn" data-a="openq">&#127908; Say or type what they ate</button>'
+    +'<label class="k" style="margin-top:14px">Or add it by hand: which meal</label>'+seg("eslot",slotItems,eatSlot)
+    +'<label class="k" style="margin-top:8px">How did it go</label>'+seg("eres",resItems,eatRes)
+    +'<div class="split" style="margin-top:8px"><div><input type="text" id="add-eat" data-f="addeat" value="'+esc(eatDraft)+'" placeholder="e.g. crisps, toast, pasta" maxlength="60"></div>'
+    +'<div style="flex:0 0 auto"><button type="button" class="btn sm" data-a="addeat">Add</button></div></div>'
+    +quick
+    +'<h3 style="margin-top:16px">Today</h3>'+list
+    +(eats.length?'<p class="note">Tap an entry to edit it.</p>':'')
+    +'</section>';
+}
+function addEat(){
+  var inp=$("add-eat"); if(!inp) return;
+  var v=inp.value.trim().slice(0,60); if(!v) return;
+  var d=ensureDay(); if(d.eats.length>=40) return;
+  d.eats.push({s:eatSlot,t:v,r:eatRes}); syncSlot(d,eatSlot); eatDraft=""; save(); render();
+  var a=$("add-eat"); if(a) a.focus();
+}
+function mpIndex(){ if(mpDay!==null) return mpDay; return (new Date().getDay()+6)%7; }
+function mealPlanCard(){
+  var i=mpIndex(), pd=MEALPLAN[i], todayI=(new Date().getDay()+6)%7;
+  var chips=MEALPLAN.map(function(x,j){return {v:String(j),l:x.n.slice(0,3)};});
+  var cur={}; cur[String(i)]=true;
+  var rows=state.meals.map(function(m){
+    var t=pd[m.id]; if(!t) return "";
+    return '<div class="mp"><div class="mph"><b>'+esc(m.name)+'</b><span>'+esc(m.time)+'</span></div>'
+      +'<div class="mpt">'+esc(t)+'</div>'
+      +'<button type="button" class="btn sm ghost" data-a="usenote" data-id="'+m.id+'" data-i="'+i+'">Use as today\'s note</button></div>';
+  }).join("");
+  return '<section class="card"><h2>Standard meal plan</h2>'
+    +'<div class="days">'+seg("mpday",chips,cur)+'</div>'
+    +'<h3>'+esc(pd.n)+(i===todayI?" (today)":"")+'</h3>'+rows
+    +'<details><summary>How to use this plan</summary>'
+    +'<p class="note" style="margin-top:4px">A balanced starting point for ages about 1 to 3. Each day has 3 meals and 2 snacks with a protein, a vegetable or fruit, and a grain or starch at most meals, dairy through the day, and iron-rich foods such as egg, meat, fish, lentils and beans.</p>'
+    +'<p class="note">Swap any food your child already eats. Start with about a tablespoon of each food per year of age and let them ask for more. Offer water between meals.</p>'
+    +'<p class="note">Safety: cut grapes, cherry tomatoes and sausages lengthways, no whole nuts, no honey under 12 months, and always sit with your child while they eat. Leave out any food your child is allergic to and follow your clinic or paediatrician\'s advice.</p></details>'
+    +'</section>';
+}
+function renderMeals(){
+  var day=getDay(), pl=plateFor(today()), p=day.plate||{};
+  var slots=state.meals.map(function(m){
+    var cur=day.meals[m.id]||{};
+    return '<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">'
+      +'<h3 style="margin:0">'+esc(m.name)+'</h3>'
+      +'<input type="time" data-f="mealtime" data-id="'+m.id+'" value="'+esc(m.time)+'"></div>'
+      +seg("meal",[{v:"ate",l:"Ate well",c:"g"},{v:"tried",l:"Tried a bit",c:"o"},{v:"refused",l:"Refused",c:"r"}],cur.r,'data-id="'+m.id+'"')
+      +'<input type="text" data-f="note" data-id="'+m.id+'" value="'+esc(cur.note||"")+'" placeholder="Note (optional)" maxlength="120">'
+      +'</section>';
+  }).join("");
+  var plate;
+  if(!pl.safe&&!pl.learn){
+    plate='<p class="empty">Add a few safe foods and foods to introduce below, and the planner will pick tonight\'s plate.</p>';
+  }else{
+    plate='<div class="stat"><span>Safe food</span><b>'+(pl.safe?esc(pl.safe):"add one below")+'</b></div>'
+      +'<div class="stat"><span>Learning food (tiny portion)</span><b>'+(pl.learn?esc(pl.learn):"add one below")+'</b></div>';
+  }
+  var plateCard='<section class="card"><h2>Tonight\'s plate</h2>'+plate
+    +'<div style="height:10px"></div>'
+    +seg("plate",[{v:"safe",l:"Safe food served"},{v:"learn",l:"Learning food offered"}],{safe:p.safe,learn:p.learn})
+    +'<p class="note">Success tonight means the food was offered. Not that it was eaten.</p>'
+    +'<label class="k" style="margin-top:12px">How did the learning food go?</label>'
+    +seg("react",[{v:"tasted",l:"Tasted it"},{v:"touched",l:"Touched or sniffed"},{v:"ignored",l:"Ignored it"}],p.react)
+    +'</section>';
+  var lists='<section class="card"><h2>Food lists</h2>'
+    +'<h3>Safe foods</h3><p class="note" style="margin:0 0 8px">3 to 5 foods they reliably eat.</p>'+tagList("safe",state.safe)
+    +'<div class="split"><div><input type="text" id="add-safe" data-f="addfood" data-list="safe" placeholder="Add a safe food" maxlength="40"></div>'
+    +'<div style="flex:0 0 auto"><button type="button" class="btn sm" data-a="addfood" data-list="safe">Add</button></div></div>'
+    +'<h3 style="margin-top:18px">Foods to introduce</h3><p class="note" style="margin:0 0 8px">Offer one at a time, in a tiny portion.</p>'+tagList("learn",state.learn)
+    +'<div class="split"><div><input type="text" id="add-learn" data-f="addfood" data-list="learn" placeholder="Add a food to introduce" maxlength="40"></div>'
+    +'<div style="flex:0 0 auto"><button type="button" class="btn sm" data-a="addfood" data-list="learn">Add</button></div></div>'
+    +'</section>';
+  return '<section class="card"><h2>Your job and theirs</h2><p style="margin:0">You choose what is served and when. They choose whether to eat it and how much. Offer without pressure and keep offering.</p></section>'
+    +mealPlanCard()+foodDiaryCard()+slots+plateCard+lists;
+}
+
+function renderSleep(){
+  var day=getDay(), sl=day.sleep||{}, b=toMin(state.bedtime);
+  var steps=state.steps.map(function(t,i){
+    var on=day.steps&&day.steps[i];
+    return '<button type="button" class="step'+(on?" done":"")+'" data-a="step" data-i="'+i+'" aria-pressed="'+(on?"true":"false")+'"><span class="box">&#10003;</span><span class="label">'+esc(t)+'</span></button>';
+  }).join("");
+  var c=stepCount(today()), pct=state.steps.length?Math.round(100*c/state.steps.length):0;
+  var snd=seg("snd",[{v:"rain",l:"Soft rain"},{v:"ocean",l:"Ocean"},{v:"hum",l:"Warm hum"}],sound);
+  var mins=seg("min",[{v:"15",l:"15 min"},{v:"30",l:"30 min"},{v:"45",l:"45 min"},{v:"60",l:"60 min"}],String(minutes));
+  return ''
+  +'<section class="card"><h2>Times</h2><div class="split">'
+  +'<div><label class="k" for="bt">Bedtime</label><input type="time" id="bt" data-f="bedtime" value="'+esc(state.bedtime)+'"></div>'
+  +'<div><label class="k" for="wk">Wake-up</label><input type="time" id="wk" data-f="wake" value="'+esc(state.wake)+'"></div></div>'
+  +'<div class="big" style="margin-top:14px">'+(b!==null?'Start at '+fmtMin(b-30):'--')+'</div>'
+  +'<p class="note" style="margin-top:2px">Wind-down starts 30 minutes before lights out.</p></section>'
+  +'<section class="card"><h2>Bedtime routine</h2>'+steps
+  +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+  +'<div class="msg">'+(state.steps.length&&c===state.steps.length?"Routine complete. Sleep well tonight.":"")+'</div></section>'
+  +'<section class="card"><h2>Last night\'s sleep</h2>'
+  +'<label class="k">How long to fall asleep?</label>'
+  +seg("onset",[{v:"lt15",l:"Under 15 min"},{v:"15-30",l:"15 to 30"},{v:"30-60",l:"30 to 60"},{v:"60+",l:"Over 60"}],sl.onset)
+  +'<label class="k" style="margin-top:8px">Night wakings</label>'
+  +seg("wak",[{v:"0",l:"None"},{v:"1",l:"1"},{v:"2",l:"2"},{v:"3",l:"3 or more"}],sl.wak)
+  +'<p class="note">Log this in the morning. It feeds your weekly summary on the Plan tab.</p></section>'
+  +'<section class="card"><h2>Wind-down sound</h2>'+snd
+  +'<label class="k">Play for</label>'+mins
+  +'<label class="k" for="vol">Volume (keep it low)</label>'
+  +'<input type="range" id="vol" min="5" max="60" value="'+vol+'">'
+  +'<div style="height:14px"></div>'
+  +'<button type="button" class="btn'+(playing?" stop":"")+'" id="play" data-a="play">'+(playing?"Stop sound":"Start sound")+'</button>'
+  +'<div class="timer" id="timer"></div>'
+  +'<button type="button" class="btn ghost" data-a="dim">Dim screen</button></section>'
+  +'<section class="card safe"><h2>Sound safety</h2><ul>'
+  +'<li>Put the speaker across the room, 2 m / 7 ft or more away. Never in the cot or bed.</li>'
+  +'<li>Keep it quiet enough that you can talk over it easily. Turn your phone volume down low.</li>'
+  +'<li>Always use the timer. Don\'t play sound all night.</li>'
+  +'<li>No headphones on a sleeping child.</li></ul></section>'
+  +'<section class="card"><details><summary>Edit bedtime steps</summary>'
+  +'<label class="k" for="stepsText">One step per line (up to 8)</label>'
+  +'<textarea id="stepsText">'+esc(state.steps.join("\n"))+'</textarea>'
+  +'<button type="button" class="btn ghost" style="margin-top:0" data-a="savesteps">Save steps</button>'
+  +'<button type="button" class="btn ghost" data-a="resetsteps">Reset to default</button></details></section>';
+}
+
+function renderPlan(){
+  var pd=planDay(), s=stats();
+  var days=PLAN.map(function(p,i){
+    return '<details'+(i+1===pd.day?" open":"")+'><summary>Day '+(i+1)+': '+esc(p.t)+(i+1===pd.day?" (today)":"")+'</summary>'
+      +'<p><b>Bedtime:</b> '+esc(p.bed)+'</p><p><b>Meals:</b> '+esc(p.meal)+'</p><div class="say">&ldquo;'+esc(p.say)+'&rdquo;</div></details>';
+  }).join("");
+  return ''
+  +'<section class="card"><h2>7-day starter plan</h2><p style="margin:0 0 6px">You are on <b>day '+pd.day+'</b> of week '+pd.week+'. Small steps, repeated daily.</p>'+days
+  +'<button type="button" class="btn ghost" data-a="restart">Restart plan from day 1 today</button></section>'
+  +'<section class="card"><h2>Last 7 days</h2>'
+  +'<div class="stat"><span>Full routine nights</span><b>'+s.nights+' / 7</b></div>'
+  +'<div class="stat"><span>Bedtime routine took (avg)</span><b>'+(s.bedAvg!==null?'~'+s.bedAvg+' min':'not timed yet')+'</b></div>'
+  +'<div class="stat"><span>Days you stayed calm</span><b>'+s.calm+' / 7</b></div>'
+  +'<div class="stat"><span>Time to fall asleep (avg)</span><b>'+(s.onsetAvg!==null?'~'+s.onsetAvg+' min':'not logged')+'</b></div>'
+  +'<div class="stat"><span>Night wakings (avg)</span><b>'+(s.wakAvg!==null?s.wakAvg:'not logged')+'</b></div>'
+  +'<div class="stat"><span>Meals and snacks logged</span><b>'+s.mealsLogged+' / '+s.mealsPossible+'</b></div>'
+  +'<div class="stat"><span>Ate well</span><b>'+s.ate+'</b></div>'
+  +'<div class="stat"><span>Safe food served</span><b>'+s.safe+' / 7 days</b></div>'
+  +'<div class="stat"><span>Learning food offered</span><b>'+s.learn+' / 7 days</b></div>'
+  +'<button type="button" class="btn" style="margin-top:14px" data-a="copy" id="copyBtn">Copy summary</button>'
+  +'<p class="note">Paste it into a message to share with your paediatrician or partner.</p></section>'
+  +'<section class="card"><h2>Share our plan</h2><p style="margin:0 0 8px">Send the steps, times and words to your partner, your mum or your nanny, so everyone does it the same way.</p><button type="button" class="btn" data-a="share">Share our plan</button></section>'
+  +histCard()
+  +dataCard()
+  +'<section class="card help"><h2>When to get help</h2><ul>'
+  +'<li>Weight loss, or growth that is not on track.</li>'
+  +'<li>Gagging or choking on foods, or a very small range of foods they will eat.</li>'
+  +'<li>Loud snoring or pauses in breathing during sleep.</li>'
+  +'<li>Anything that worries you. Trust that.</li></ul>'
+  +'<p class="note">Speak to your paediatrician. This app is not a substitute for medical advice.</p></section>';
+}
+function histCard(){
+  var h="";
+  for(var i=0;i<7;i++){
+    var k=keyBack(i), d=state.days[k]; if(!d||!d.eats||!d.eats.length) continue;
+    var dt=new Date(); dt.setDate(dt.getDate()-i); var lab; try{lab=dt.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"});}catch(e){lab=k;}
+    h+='<details><summary>'+esc(lab)+' ('+d.eats.length+')</summary>'+d.eats.map(function(e){
+      return '<p class="eh"><b>'+esc(e.t)+'</b> <span class="note">'+esc(slotName(e.s))+' · '+(RES_LABEL[e.r]||"")+'</span></p>';
+    }).join("")+'</details>';
+  }
+  return '<section class="card hist"><h2>Food diary history</h2>'+(h||'<p class="empty">Entries from the last 7 days will show here.</p>')+'</section>';
+}
+function dataCard(){
+  var imp=pendingImport?'<div class="say" style="font-style:normal">'+esc(importMsg)+'</div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-a="importok">Replace what is on this phone</button><button type="button" class="btn sm ghost" style="margin-top:0" data-a="importno">Cancel</button></div>':(importMsg?'<p class="note">'+esc(importMsg)+'</p>':"");
+  return '<section class="card"><h2>Your data</h2>'
+    +'<p style="margin:0 0 8px">Everything is saved on this phone automatically. Back it up now and then, or before changing phones.</p>'
+    +'<p class="note" style="margin:0 0 10px">Last backup: '+(state.lastBackup?esc(state.lastBackup):'never')+'</p>'
+    +'<button type="button" class="btn" data-a="export">Save a backup file</button>'
+    +'<button type="button" class="btn ghost" data-a="copybackup" id="copyBackupBtn">Copy backup as text</button>'
+    +'<details><summary>Restore from a backup</summary>'
+    +'<label class="k" for="importFile">Choose a backup file</label><input type="file" id="importFile" data-f="importfile" accept=".json,application/json">'
+    +'<label class="k" for="pasteRestore" style="margin-top:12px">Or paste backup text</label><textarea id="pasteRestore" placeholder="Paste here"></textarea>'
+    +'<button type="button" class="btn ghost" style="margin-top:0" data-a="pasterestore">Check pasted backup</button></details>'
+    +imp+'</section>';
+}
+
+function render(){
+  var v=$("view");
+  var html = tab==="today"?renderToday():tab==="meals"?renderMeals():tab==="sleep"?renderSleep():tab==="learn"?renderLearn():renderPlan();
+  v.innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+    b.setAttribute("aria-current", b.getAttribute("data-tab")===tab?"true":"false");
+  });
+  if(tab==="sleep"&&playing) tick();
+}
+
+/* ---------- audio ---------- */
+var ctx=null,master=null,src=null,filt=null,lfo=null,lfoGain=null;
+var timerId=null,endAt=0,playing=false,fading=false,wakeLock=null;
+function level(){return (vol/100)*MAX_GAIN;}
+function makeBuffer(type){
+  var rate=ctx.sampleRate,len=rate*4,buf=ctx.createBuffer(1,len,rate),d=buf.getChannelData(0),i,w;
+  if(type==="brown"){
+    var last=0;
+    for(i=0;i<len;i++){w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5;}
+  }else{
+    var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(i=0;i<len;i++){
+      w=Math.random()*2-1;
+      b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;
+      b2=0.96900*b2+w*0.1538520;b3=0.86650*b3+w*0.3104856;
+      b4=0.55000*b4+w*0.5329522;b5=-0.7616*b5-w*0.0168980;
+      d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;b6=w*0.115926;
+    }
+  }
+  return buf;
+}
+function killNodes(){
+  try{if(src){src.stop();src.disconnect();}}catch(e){}
+  try{if(lfo){lfo.stop();lfo.disconnect();}}catch(e){}
+  try{if(lfoGain)lfoGain.disconnect();}catch(e){}
+  try{if(filt)filt.disconnect();}catch(e){}
+  try{if(master)master.disconnect();}catch(e){}
+  src=lfo=lfoGain=filt=master=null;
+}
+function startSound(){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){var t=$("timer"); if(t) t.textContent="Sound isn't supported on this browser."; return;}
+  if(!ctx) ctx=new AC();
+  if(ctx.state==="suspended") ctx.resume();
+  killNodes(); fading=false;
+  master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+  filt=ctx.createBiquadFilter(); filt.type="lowpass";
+  src=ctx.createBufferSource(); src.buffer=makeBuffer(sound==="rain"?"pink":"brown"); src.loop=true;
+  filt.frequency.value=sound==="rain"?5000:(sound==="ocean"?900:350);
+  src.connect(filt); filt.connect(master); src.start();
+  if(sound==="ocean"){
+    lfo=ctx.createOscillator(); lfo.frequency.value=0.12;
+    lfoGain=ctx.createGain(); lfoGain.gain.value=level()*0.4;
+    lfo.connect(lfoGain); lfoGain.connect(master.gain); lfo.start();
+  }
+  var now=ctx.currentTime;
+  master.gain.setValueAtTime(0,now);
+  master.gain.linearRampToValueAtTime(level(),now+5);
+  endAt=Date.now()+minutes*60000;
+  clearInterval(timerId); timerId=setInterval(tick,1000);
+  playing=true; tick(); getWake(); syncPlay();
+}
+function fadeAndStop(sec){
+  if(!ctx||!master||fading){finish();return;}
+  fading=true;
+  var now=ctx.currentTime;
+  try{
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value,now);
+    master.gain.linearRampToValueAtTime(0.0001,now+sec);
+  }catch(e){}
+  clearInterval(timerId); timerId=null;
+  setTimeout(finish,sec*1000+200);
+}
+function finish(){
+  clearInterval(timerId); timerId=null;
+  killNodes(); playing=false; fading=false;
+  syncPlay(); var t=$("timer"); if(t) t.textContent="";
+  releaseWake();
+}
+function syncPlay(){
+  var b=$("play"); if(!b) return;
+  b.textContent=playing?"Stop sound":"Start sound";
+  b.className="btn"+(playing?" stop":"");
+}
+function tick(){
+  var left=Math.max(0,Math.round((endAt-Date.now())/1000));
+  var t=$("timer"); if(t) t.textContent="Fading out in "+Math.floor(left/60)+":"+pad(left%60);
+  if(left<=10&&!fading){fadeAndStop(Math.max(left,2));}
+}
+function getWake(){
+  try{ if(navigator.wakeLock&&!wakeLock){ navigator.wakeLock.request("screen").then(function(l){wakeLock=l;l.addEventListener("release",function(){wakeLock=null;});}).catch(function(){}); } }catch(e){}
+}
+function releaseWake(){ try{ if(wakeLock){wakeLock.release();wakeLock=null;} }catch(e){} }
+
+function backupText(){ return JSON.stringify({app:"little-routines",v:1,saved:new Date().toISOString(),data:state}); }
+function stageImport(txt){
+  pendingImport=null;
+  try{
+    var o=JSON.parse(String(txt||"").trim());
+    var data=(o&&o.data&&typeof o.data==="object")?o.data:o;
+    if(!data||typeof data!=="object"||(!data.days&&!data.meals)) throw new Error("shape");
+    var nd=data.days?Object.keys(data.days).length:0, ne=0;
+    if(data.days) Object.keys(data.days).forEach(function(k){ var d=data.days[k]; if(d&&Array.isArray(d.eats)) ne+=d.eats.length; });
+    pendingImport=data; importMsg="Found "+nd+" day"+(nd===1?"":"s")+" of entries and "+ne+" food diary entr"+(ne===1?"y":"ies")+". Restoring replaces what is on this phone now.";
+  }catch(err){ importMsg="That doesn't look like a Little Routines backup."; }
+}
+
+/* ---------- events ---------- */
+function addFood(list){
+  var inp=$("add-"+list); if(!inp) return;
+  var v=inp.value.trim(); if(!v) return;
+  if(state[list].indexOf(v)===-1 && state[list].length<30) state[list].push(v);
+  save(); render();
+  var again=$("add-"+list); if(again) again.focus();
+}
+function toggleIn(obj,key,val){ obj[key]=(obj[key]===val)?undefined:val; if(obj[key]===undefined) delete obj[key]; }
+
+$("view").addEventListener("click",function(e){
+  var el=e.target.closest("[data-a]"); if(!el) return;
+  var a=el.getAttribute("data-a"), v=el.getAttribute("data-v"), d;
+  if(a==="eslot"||a==="eres"){
+    var ei=$("add-eat"); if(ei) eatDraft=ei.value;
+    if(a==="eslot") eatSlot=v; else eatRes=v; render(); return;
+  }
+  if(a==="addeat"){ addEat(); return; }
+  if(a==="eatquick"){ var qi=$("add-eat"); if(qi) qi.value=v; addEat(); return; }
+  if(a==="eatrm"){ d=ensureDay(); var rm=d.eats.splice(parseInt(el.getAttribute("data-i"),10),1)[0]; editBuf=null; if(rm) syncSlot(d,rm.s); save(); render(); return; }
+  if(a==="eatedit"){ var ei=parseInt(el.getAttribute("data-i"),10), er=getDay().eats[ei]; if(er){ editBuf={i:ei,t:er.t,r:er.r,s:er.s}; render(); var ee=$("edit-eat"); if(ee) ee.focus(); } return; }
+  if(a==="eeres"||a==="eeslot"){ var ex=$("edit-eat"); if(ex&&editBuf) editBuf.t=ex.value; if(editBuf){ if(a==="eeres") editBuf.r=v; else editBuf.s=v; } render(); return; }
+  if(a==="eecancel"){ editBuf=null; render(); return; }
+  if(a==="eesave"){
+    var ey=$("edit-eat"); if(!editBuf) return; var nt=(ey?ey.value:editBuf.t).trim().slice(0,60);
+    d=ensureDay(); var rec0=d.eats[editBuf.i];
+    if(rec0&&nt){ var oldSlot=rec0.s; rec0.t=nt; rec0.r=editBuf.r; rec0.s=editBuf.s; syncSlot(d,oldSlot); syncSlot(d,rec0.s); save(); }
+    editBuf=null; render(); return;
+  }
+  if(a==="openq"){ openSheet(); return; }
+  if(a==="gosleep"){ tab="sleep"; render(); window.scrollTo(0,0); return; }
+  if(a==="hidetip"){ state.tipHidden=true; save(); render(); return; }
+  if(a==="speak"){
+    try{ var tx=PLAN[parseInt(el.getAttribute("data-i"),10)].say; window.speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(tx); u.rate=0.9; window.speechSynthesis.speak(u); }catch(err){}
+    return;
+  }
+  if(a==="export"){
+    try{
+      var blob=new Blob([backupText()],{type:"application/json"}), url=URL.createObjectURL(blob), ln=document.createElement("a");
+      ln.href=url; ln.download="little-routines-backup-"+today()+".json"; document.body.appendChild(ln); ln.click();
+      setTimeout(function(){ document.body.removeChild(ln); URL.revokeObjectURL(url); },500);
+      state.lastBackup=today(); save(); importMsg="Backup saved. Keep the file somewhere safe, like your cloud storage."; pendingImport=null; render();
+    }catch(err){ importMsg="Could not save a file here. Use Copy backup as text instead."; render(); }
+    return;
+  }
+  if(a==="copybackup"){
+    var cb=$("copyBackupBtn");
+    function cdone(ok){ if(ok){ state.lastBackup=today(); save(); } if(cb){ cb.textContent=ok?"Copied. Paste it into Notes or an email to yourself":"Copy failed"; setTimeout(function(){ if(cb) cb.textContent="Copy backup as text"; },2500); } }
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(backupText()).then(function(){cdone(true);},function(){cdone(false);}); } else cdone(false); }catch(err){ cdone(false); }
+    return;
+  }
+  if(a==="pasterestore"){ var pt=$("pasteRestore"); stageImport(pt?pt.value:""); render(); return; }
+  if(a==="importno"){ pendingImport=null; importMsg=""; render(); return; }
+  if(a==="importok"){
+    if(pendingImport){ state=JSON.parse(JSON.stringify(DEFAULTS)); applyData(pendingImport); save(); pendingImport=null; importMsg="Restored."; render(); }
+    return;
+  }
+  if(a==="mpday"){ mpDay=parseInt(v,10); render(); return; }
+  if(a==="usenote"){
+    d=ensureDay(); var nid=el.getAttribute("data-id"), ni=parseInt(el.getAttribute("data-i"),10);
+    var txt=MEALPLAN[ni]&&MEALPLAN[ni][nid]; if(!txt) return;
+    d.meals[nid]=d.meals[nid]||{}; d.meals[nid].note=txt.slice(0,120); save(); render(); return;
+  }
+  if(a==="meal"){
+    d=ensureDay(); var id=el.getAttribute("data-id");
+    d.meals[id]=d.meals[id]||{};
+    if(d.meals[id].r===v) delete d.meals[id].r; else d.meals[id].r=v;
+    delete d.meals[id].auto;
+    save(); render();
+  }else if(a==="step"){
+    d=ensureDay(); var i=parseInt(el.getAttribute("data-i"),10);
+    var wasDone=!!d.complete; d.steps[i]=!d.steps[i]; d.complete=allTicked(d);
+    if(d.steps[i]&&!d.bedStart) d.bedStart=Date.now();
+    if(d.complete&&!wasDone&&d.bedStart){ var bm=Math.round((Date.now()-d.bedStart)/60000); if(bm<1) bm=1; if(bm<=240) d.bedMin=bm; }
+    if(!d.complete) delete d.bedMin;
+    if(!stepCount(today())) delete d.bedStart;
+    save(); render(); if(d.complete&&!wasDone) celebrate();
+  }else if(a==="plate"){
+    d=ensureDay(); if(d.plate[v]) delete d.plate[v]; else d.plate[v]=true; save(); render();
+  }else if(a==="react"){
+    d=ensureDay(); toggleIn(d.plate,"react",v); save(); render();
+  }else if(a==="onset"){
+    d=ensureDay(); toggleIn(d.sleep,"onset",v); save(); render();
+  }else if(a==="wak"){
+    d=ensureDay(); toggleIn(d.sleep,"wak",v); save(); render();
+  }else if(a==="rmfood"){
+    var list=el.getAttribute("data-list"), idx=parseInt(el.getAttribute("data-i"),10);
+    state[list].splice(idx,1); save(); render();
+  }else if(a==="addfood"){
+    addFood(el.getAttribute("data-list"));
+  }else if(a==="snd"){
+    sound=v; render(); if(playing) startSound();
+  }else if(a==="min"){
+    minutes=parseInt(v,10); if(playing){endAt=Date.now()+minutes*60000;fading=false;} render();
+  }else if(a==="play"){
+    if(playing) fadeAndStop(1.5); else startSound();
+  }else if(a==="dim"){
+    $("dim").className="on"; getWake();
+  }else if(a==="savesteps"){
+    var ta=$("stepsText"); if(!ta) return;
+    var lines=ta.value.split("\n").map(function(s){return s.trim();}).filter(Boolean).slice(0,8);
+    if(!lines.length) return;
+    state.steps=lines; var t1=ensureDay(); t1.steps=[]; t1.complete=false; save(); render();
+  }else if(a==="resetsteps"){
+    state.steps=DEFAULTS.steps.slice(); var t2=ensureDay(); t2.steps=[]; t2.complete=false; save(); render();
+  }else if(a==="restart"){
+    state.start=today(); save(); render();
+  }else if(a==="learned"){ var lid=el.getAttribute("data-id"), li=state.learned.indexOf(lid); if(li>-1) state.learned.splice(li,1); else { state.learned.push(lid); toast("Nice. One tiny step done."); } save(); render();
+  }else if(a==="rescueopen"){ rescueOpen=true; render(); var rc=$("rescue"); if(rc&&rc.scrollIntoView) try{rc.scrollIntoView({block:"start"});}catch(e){}
+  }else if(a==="rescueclose"){ rescueOpen=false; render();
+  }else if(a==="rescuetab"){ rescueTab=(v==="settle")?"settle":"melt"; render();
+  }else if(a==="calm"){ d=ensureDay(); if(d.calm) delete d.calm; else { d.calm=true; toast("Well done. That was hard and you did it."); } save(); render();
+  }else if(a==="share"){
+    var pt=planText(), sb=el;
+    function sdone(m){ sb.textContent=m; setTimeout(function(){ sb.textContent="Share our plan"; },2200); }
+    try{
+      if(navigator.share){ navigator.share({title:"Our daily plan",text:pt}).catch(function(){}); }
+      else if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(pt).then(function(){sdone("Plan copied. Paste it into a message.");},function(){sdone("Could not copy");}); }
+      else sdone("Sharing is not available here");
+    }catch(err){ sdone("Could not share"); }
+  }else if(a==="copy"){
+    var txt=summaryText(), btn=$("copyBtn");
+    function done(ok){ if(btn){ btn.textContent=ok?"Copied":"Copy failed, select the text manually"; setTimeout(function(){ if(btn) btn.textContent="Copy summary"; },2000);} }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);}); }
+      else done(false);
+    }catch(err){ done(false); }
+  }
+});
+
+$("view").addEventListener("change",function(e){
+  var t=e.target, f=t.getAttribute&&t.getAttribute("data-f"); if(!f) return;
+  if(f==="importfile"){
+    var fl=t.files&&t.files[0]; if(!fl) return;
+    var fr=new FileReader(); fr.onload=function(){ stageImport(fr.result); render(); }; fr.onerror=function(){ importMsg="Could not read that file."; render(); }; fr.readAsText(fl); return;
+  }
+  if(f==="child"){ state.child=t.value.trim().slice(0,30); save(); }
+  else if(f==="bedtime"||f==="wake"){ if(t.value){ state[f]=t.value; save(); render(); } }
+  else if(f==="mealtime"){
+    var id=t.getAttribute("data-id");
+    state.meals.forEach(function(m){ if(m.id===id&&t.value) m.time=t.value; });
+    save();
+  }
+  else if(f==="note"){
+    var d=ensureDay(), mid=t.getAttribute("data-id");
+    d.meals[mid]=d.meals[mid]||{}; d.meals[mid].note=t.value.trim().slice(0,120); save();
+  }
+});
+$("view").addEventListener("input",function(e){
+  if(e.target.id!=="vol") return;
+  vol=parseInt(e.target.value,10);
+  if(ctx&&master&&playing&&!fading){
+    master.gain.setTargetAtTime(level(),ctx.currentTime,0.05);
+    if(lfoGain) lfoGain.gain.setTargetAtTime(level()*0.4,ctx.currentTime,0.05);
+  }
+});
+$("view").addEventListener("keydown",function(e){
+  var df=e.target.getAttribute&&e.target.getAttribute("data-f");
+  if(e.key==="Enter"&&df==="addfood"){ e.preventDefault(); addFood(e.target.getAttribute("data-list")); }
+  else if(e.key==="Enter"&&df==="addeat"){ e.preventDefault(); addEat(); }
+});
+$("nav").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  tab=b.getAttribute("data-tab"); editBuf=null; render(); window.scrollTo(0,0);
+});
+$("dim").addEventListener("click",function(){ $("dim").className=""; if(!playing) releaseWake(); });
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest&&e.target.closest("[data-q]"); if(!el) return;
+  var q=el.getAttribute("data-q");
+  if(q==="open") openSheet();
+  else if(q==="close") closeSheet();
+  else if(q==="mic"){ if(listening){ try{rec.stop();}catch(err){} } else startListening(); }
+  else if(q==="go"){ submitQuick($("q-text").value); }
+  else if(q==="undo") doUndo();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target&&e.target.id==="q-text"){ e.preventDefault(); submitQuick(e.target.value); }
+  if(e.key==="Escape"&&$("sheet").className.indexOf("on")!==-1) closeSheet();
+});
+$("sheet").addEventListener("click",function(e){ if(e.target===$("sheet")) closeSheet(); });
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+if(!SR){ $("fab").innerHTML="&#9999;&#65039;"; }
+
+load(); prune(); planDay(); render();
+})();
+</script>
+</body>
+</html>
