@@ -138,7 +138,7 @@ pre{background:#0e1620;border:1px solid var(--line);border-radius:10px;padding:1
   </div>
 </main>
 
-<div class="foot">Concept demo only. Folding stairway sizes are from the Soliflo 2025 brochure and need confirmation. Other geometry and compliance rules are illustrative placeholders. Stairway load figures are equipment load only and need Soliflo confirmation. No structural calculations are performed. Output must be reviewed and signed off by a qualified engineer before fabrication.</div>
+<div class="foot">Concept demo only. Folding stairway sizes are from the Soliflo 2025 brochure and need confirmation. Other geometry and compliance rules are illustrative placeholders. Loads are not calculated. Output must be reviewed and signed off by a qualified engineer before fabrication.</div>
 <div id="toast"></div>
 
 <script>
@@ -166,9 +166,6 @@ const STAIRS=[
  {steps:4,A:2265,X:1150,Y:1306,L:{road:2150,rail:2600}},
  {steps:5,A:2685,X:1447,Y:1603,L:{road:2450,rail:3000}}
 ];
-/* [bending moment Nm, weight kg]. Labels swapped from the brochure on David Leslie's correction: higher figures are WITH cage. Soliflo to confirm in writing. */
-const LOADS={3:{no:[2800,185],yes:[3200,210]},4:{no:[4800,210],yes:[5300,235]},5:{no:[7400,260],yes:[8000,285]}};
-const loadText=(s,t)=>{const l=LOADS[t.steps][s.cage];return `${s.cage==='yes'?'With':'Without'} cage: bending moment on platform ${l[0]} Nm, weight ${l[1]} kg`;};
 const HRANGE={road:[2800,3400],rail:[3400,4200]};
 const MATCH_MM=25; /* demo assumption: how close counts as the listed distance */
 function pickStair(s){
@@ -302,7 +299,7 @@ function flagsFor(s,m){
   if(p.status==='nonstandard')f.push(['warn',`Distance to centreline ${p.d} mm is not a listed size. Nearest is the ${p.stair.steps}-step at ${p.stair.L[s.vehicle]} mm. Engineer to confirm; not selected.`]);
   if(p.status==='match'){
     f.push(['info',`${p.stair.steps}-step folding stairway matches: ${s.vehicle} tanker, L ${p.stair.L[s.vehicle]} mm, clearance ${p.stair.A} mm above grating.`]);
-    f.push(['check',`${loadText(s,p.stair)}. Equipment load only: engineer to add operator, impact and wind, and confirm figures with Soliflo.`]);
+    f.push(['check','Structure must take the stairway weight and bending moment. Engineer to obtain confirmed figures from Soliflo.']);
   }
   if(s.tracking==='yes')f.push(['check','Tracking carriage: structure needs a 100 × 100 mm square section track (by others).']);
   if(s.vehicle==='rail')f.push(['info','The general arrangement still shows a schematic road tanker. The stairway detail uses rail distances.']);
@@ -343,7 +340,7 @@ function bomFor(s,m){
   if(['diesel','petrol','lpg'].includes(s.product))r.push(['Earthing / bonding point',m.n,'no.','One per bay']);
   const p=pickStair(s);
   if(p.status==='match'){
-    r.push([`Folding stairway, ${p.stair.steps}-step`,m.n,'no.',`${s.vehicle} tanker, ${s.operation} operation, one per bay (assumed). ${loadText(s,p.stair)}`]);
+    r.push([`Folding stairway, ${p.stair.steps}-step`,m.n,'no.',`${s.vehicle} tanker, ${s.operation} operation, one per bay (assumed)`]);
     if(s.cage==='yes')r.push(['Safety cage enclosure',m.n,'no.','One per folding stairway']);
     if(s.chain==='yes')r.push(['Adjusting chain',m.n,'no.','One per folding stairway']);
     if(s.tracking==='yes')r.push(['Tracking carriage, swing gates and stanchions',m.n,'set','Track by others']);
@@ -634,7 +631,7 @@ function stairSheet(s){
   const gx=220,gy=780,X=v=>px(gx+v*k),Y=v=>px(gy-v*k);
   const ln=(a,b,c,d,cls)=>`<line class="${cls}" x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}"/>`;
   let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 880" font-family="Arial, Helvetica, sans-serif"><style>${SHEET_CSS}</style><rect width="700" height="880" fill="#fff"/><rect class="ln" x="10" y="10" width="680" height="860"/>`;
-  o+=`<text class="ttl" x="30" y="42">FOLDING STAIRWAY DETAIL · ${t.steps} STEP · ${s.vehicle.toUpperCase()} TANKER</text><text class="tbs" x="30" y="62">Schematic, not to scale. Dimensions in mm. Draft for engineer review. Not for fabrication.</text><text class="tbs" x="30" y="82">${loadText(s,t)} (equipment load only, to be confirmed).</text>`;
+  o+=`<text class="ttl" x="30" y="42">FOLDING STAIRWAY DETAIL · ${t.steps} STEP · ${s.vehicle.toUpperCase()} TANKER</text><text class="tbs" x="30" y="62">Schematic, not to scale. Dimensions in mm. Draft for engineer review. Not for fabrication.</text>`;
   o+=ln(-1800,0,L+1700,0,'grd');
   o+=`<rect class="deck" x="${X(-1200)}" y="${Y(H)}" width="${1200*k}" height="6"/>`+ln(-1100,0,-1100,H,'st2')+ln(-150,0,-150,H,'st2');
   o+=`<circle class="tk" cx="${X(L)}" cy="${Y(H-1400)}" r="${1100*k}"/>`+ln(L,0,L,H+t.A+250,'thin dash');
